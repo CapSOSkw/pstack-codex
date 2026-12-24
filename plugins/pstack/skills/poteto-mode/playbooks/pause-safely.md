@@ -1,11 +1,17 @@
 ### Pause safely
 
-**You own a clean stop. Leave a checkpoint a cold-start agent can resume from.** This is explicit only. On "keep going", "going to bed, keep going", or "don't stop", do not pause.
+On an explicit pause stop new work immediately. For imminent context loss during an ongoing task, capture a checkpoint and continue under the existing instructions. A request to keep going does not call for a pause.
 
-1. Stop at a safe boundary. Finish the current atomic step or back out of it. Start nothing new, and cancel any nested subagents.
-2. Take no irreversible action to pause. No PR and no push unless you already had one out.
-3. Make the work durable. Commit uncommitted edits as one clear `wip:` commit on the current branch so nothing is lost. If the tree is broken, say so in the commit body in one line.
-4. Write the resume note off-context. Capture intent, what you were doing, progress and what's verified, current state, next steps, key files, and gotchas.
-5. Put a long-lived checkpoint in an existing project ledger or an authorized PR description, and link it in the reply. Use `/tmp/<slug>-resume.md` only for same-host context compaction. If no durable destination is available, put the full checkpoint in the reply and state that no external copy was saved. If a show-me-your-work trail exists, point at it instead of duplicating it.
+1. Stop dispatch. On a requested stop, interrupt owned workers and nested work through supported controls. Account for running jobs, resource owners and any stop that cannot be confirmed. Preserve the current files and in-flight evidence.
+2. Pausing gives no permission to commit, stash, reset, push, open a PR, change schedules or clean up. Respect a stop that forbids all further tool calls. Use only known state in that case.
+3. Put the checkpoint in an existing authorized ledger when allowed. Otherwise give it in chat and say that no external copy was saved. Link to existing evidence without copying logs, secrets or unrelated edits.
 
-**Reply:** where you are in the loop, what's on disk versus still in your head (paths, no diff dumps), the commits you made and whether the tree is clean, and the first action on resume. This is a pause, not a final report.
+#### Checkpoint
+
+- Goal, current instructions, allowed actions, pending decisions and stop condition.
+- Working directory, branch and head or artifact revision. Record the scoped local diff and untracked file fingerprints when available. Distinguish prior user work from task edits.
+- Each unit's ID, dependencies, owner, attempt count, status and reserved resources. Include outstanding jobs, PRs or scheduled actions with their last confirmed state. Mark uncertainty explicitly.
+- Checks run, input versions, evidence locations, failures and gaps. State whether the working tree is clean, dirty or unknown.
+- First safe action on [pickup](session-pickup.md) and what must be reconciled before another write.
+
+**Reply** with the stop point, outstanding activity, checkpoint location or contents, and first action on resume.

@@ -1,76 +1,36 @@
 ---
 name: setup-pstack
-description: Configure the Codex models and reasoning efforts pstack uses for delegation roles. Use for setup-pstack, pstack model configuration, or changing pstack's budget.
+description: Inspect pstack role assignments and configure optional per-role overrides or Codex agents. Use for setup-pstack and questions about pstack model settings.
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
+Before following this workflow, read [the Codex runtime contract](../../CODEX.md) and [model routing](../../docs/model-routing.md).
 
-# Setup pstack for Codex
+# Set up pstack for Codex
 
-Write `~/.codex/pstack-models.md`, the override file every delegating pstack skill reads before it spawns subagents. Missing roles keep the defaults below. This file is configuration for pstack, not a Codex model-provider configuration file.
+## 1. Inspect
 
-## 1. Load current state
+Use the [shared defaults](../../docs/model-defaults.json) and the active Codex home's optional `pstack-models.md`. Show the effective assignments and any unsupported choices. A settings question needs only a preview. No setup is required to use the built-in assignments. Leave the parent model and Codex's own config untouched.
 
-Read the existing override file when present, preserving its budget and configured role values. Otherwise start from the defaults in step 4. Drop retired roles absent from step 4 (for example `how critics`) and list each dropped line when showing the proposed configuration. Determine which Codex models the current host exposes from the current tool metadata or official local model picker. Never invent a model slug. `inherit-parent` and `auto` are always valid and both mean to omit the model override.
+## 2. Review overrides
 
-For roles executed through `spawn_agent`, its model and effort choices are authoritative. A picker entry or a model available through another harness does not establish that it can be spawned here. Follow `CODEX.md` when an explicit model requires a fresh context fork.
+Keep saved pins, panel order, comments and unrelated lines. Only edit requested roles. Resetting a role restores its built-in assignment. The helper splits a legacy combined feature and refactoring pin when either role changes. Do not save the built-in defaults as pins. Check availability separately from configuration.
 
-## 2. Choose a budget
+## 3. Save only requested changes
 
-Use the available user-input tool, or ask one concise question. Preserve the current budget on a rerun unless the user changes it. With no configuration, `large` matches the skill defaults. Offer:
+Use the bundled [configuration helper](scripts/configure.mjs) from this skill's absolute directory. Set `skill_dir` to the directory containing this SKILL.md. The helper runs locally with Node.js and no packages. Pass a JSON patch on standard input. A missing field leaves that setting alone. A role value of `null` removes the pin. For example, to preview a reset of the feature and refactoring roles to their separate defaults:
 
-- `unlimited — max reasoning`: each model's highest host-supported effort, up to `max`.
-- `large — xhigh reasoning`: `xhigh`.
-- `medium — high reasoning`: `high`.
-- `small — medium reasoning`: `medium`.
-
-Apply the selected effort to every real model, including panel entries. Preserve existing model choices, list order, and inheritance aliases; aliases keep both overrides unset. Model and effort are separate fields in Codex. Use the highest supported effort at or below the requested target. If none is available, mark the role as needing a choice. Never change the model to satisfy a budget.
-
-## 3. Confirm role assignments
-
-Show every role, model, and reasoning effort. Allow `inherit-parent` or `auto` for any role. Panel roles are ordered lists; one subagent runs per list entry. List length controls panel size. `arena cross-judge pool` is also a list, but Arena runs one judge: it tries only values from a model family other than the parent's, in list order, so order it by preference. An `inherit-parent` or `auto` value never judges. Keep a user's existing override unless it is unavailable.
-
-If the user asks to repair unavailable assignments, choose replacements from the execution tool's available models using their advertised strengths and the role's purpose. Preserve valid assignments, the budget, and panel order and size; report each replacement. That request authorizes updating the file without another confirmation. Otherwise ask about unavailable choices before writing.
-
-## 4. Write the override
-
-Overwrite `~/.codex/pstack-models.md` atomically so reruns are idempotent. Use this shape:
-
-```text
-# pstack model configuration for Codex. Delete a role line to use its skill default.
-# `inherit-parent` or `auto` omits explicit model and reasoning overrides.
-# budget: large (xhigh)
-feature, refactoring: gpt-6-luna @ xhigh
-bug-fix: gpt-6-luna @ xhigh
-perf-issue: gpt-6-luna @ xhigh
-hillclimb: gpt-6-luna @ xhigh
-judgment and prose: gpt-6-astra @ xhigh
-hardest tasks: gpt-6-astra @ xhigh
-how explorer: gpt-6.1-sol @ xhigh
-how explainer: gpt-6-astra @ xhigh
-why investigators: gpt-6.1-sol @ xhigh
-why synthesizer: gpt-6-astra @ xhigh
-reflect tooling: gpt-6.1-sol @ xhigh
-reflect judgment, divergent, synthesizer: gpt-6-astra @ xhigh
-arena runners: gpt-6-astra @ xhigh, gpt-6-luna @ xhigh
-arena cross-judge pool: gpt-6-astra @ xhigh, gpt-6-luna @ xhigh
-swarm workers: gpt-6-luna @ xhigh
-architect runners: gpt-6-astra @ xhigh, gpt-6-luna @ xhigh
-interrogate reviewers: gpt-6-astra @ xhigh, gpt-6-luna @ xhigh
+```sh
+printf '%s\n' '{"roles":{"feature":null,"refactoring":null}}' | node "$skill_dir/scripts/configure.mjs"
 ```
 
-Apply the budget to the separate effort values before writing. Validate every real model and its effort against the execution tool's available choices. Resolve unavailable assignments as described in step 3; do not write a slug the tool cannot accept.
+Use `{}` to inspect the current settings. Preview checks syntax and reports the path, effective assignments, pins, change flag and digest without writing. Check concrete model and effort choices against the host separately. If the user has authorized those changes, rerun the same patch with `--apply <preview digest>` and read the resulting file back. A stale digest requires a new preview. Never apply the example blindly. If Node is unavailable, preserve unrelated lines, check the file has not changed since preview, write a private temporary file beside the original and rename it atomically. Leave symlinks, mixed line endings, invalid UTF-8 and conflicting edits untouched. If the helper rejects an input, report the issue instead of bypassing its checks. Serialize writes to this file. The digest detects a stale preview but does not lock out concurrent editors.
 
-## 5. Install or refresh custom agents
+## 4. Optional named agents
 
-Locate this installed plugin's root. Copy `codex-agents/poteto-agent.toml` and `codex-agents/comment-sicko.toml` into `~/.codex/agents/`, replacing only those two pstack-owned files. Do not alter unrelated agents. Tell the user that new Codex sessions pick them up.
+Only when requested, copy `codex-agents/poteto-agent.toml` and `codex-agents/comment-sicko.toml` from the plugin root into the Codex home’s `agents/` directory. Skip identical files. Inspect and show differences before replacing an existing definition, and preserve unrelated or locally edited agents without explicit replacement permission. New sessions discover the profiles. Generic workers can still read the bundled persona prompts without installation.
 
-## 6. Confirm
+## 5. Confirm
 
-Report the chosen budget, overrides, config path, and installed agent files. Re-running this skill updates the same files.
+Report the assignments, changed overrides, fallback limitations, config path and any agent files actually installed. Explain that model selection is checked again at dispatch. Setup alone cannot verify a spawn.
 
-Optionally offer `$create-verification-skill` when the repository has no real-surface test harness. Also offer `$create-formal-verification-skill` once when the project has no formal verification skill: it checks a key property with a model checker, proof, or code-level verifier under explicit bounds. If the user declines either offer, move on.
-
-If the user wants poteto-mode to persist across tasks in this repository, use the
-optional [scoped AGENTS.md method](../../docs/standing-mode.md). Do not alter
-project instructions unless that persistence was requested.
+Offer `$create-verification-skill` once when the repository lacks a real-surface harness. Offer `$create-formal-verification-skill` once for a property worth checking under explicit bounds when the project lacks one. Respect a decline. Only use the [scoped AGENTS.md method](../../docs/standing-mode.md) if the user requested persistence in this repository.

@@ -4,6 +4,7 @@ import process from "node:process";
 
 const RULE =
 	"Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.";
+const LEVEL_RULE = "Verify each PR at its declared level.";
 const LANES = /Ten lanes on `[^`<>]+` at the PR head/;
 const SUB_BLOCKS = [
 	"Depends on.",
@@ -23,7 +24,6 @@ const HOW_TO_READ_MARKERS = [
 	"names the evidence",
 	"Check a box only when its evidence exists",
 	"playbooks/",
-	RULE,
 ];
 const PERF_ITEMS = ["Metric.", "Probe.", "Baseline.", "Rule."];
 const BOX = /^\s*- \[[ x]\] (.*)$/;
@@ -125,6 +125,14 @@ const closeIndex = sections.indexOf(close);
 const prSections = programIndex === -1 || closeIndex === -1 ? [] : sections.slice(programIndex + 1, closeIndex);
 if (prSections.length === 0) fail(1, "no PR sections between Program checklist and Close the program");
 
+function omitted(block, allowed, title) {
+	if (!block.rest.startsWith("N/A")) return false;
+	if (!allowed || !/^N\/A\. [^\s<>]/.test(block.rest) || boxes(block.lines).length) {
+		fail(block.n, `${title}: ${block.name} N/A needs an optional check, a reason and no boxes`);
+	}
+	return true;
+}
+
 const report = [];
 for (const pr of prSections) {
 	const heads = [];
@@ -148,27 +156,66 @@ for (const pr of prSections) {
 		const b = block(name);
 		if (b && boxes(b.lines).length === 0) fail(b.n, `${pr.title}: ${name} has no box`);
 	}
-	for (const name of ["Verify, unit.", "Verify, live.", "Verify, perf."]) {
-		const b = block(name);
-		if (b && !b.rest.startsWith(RULE)) fail(b.n, `${pr.title}: ${name} does not open with the rule`);
+	const unit = block("Verify, unit.");
+	const legacy = unit?.rest.startsWith(RULE);
+	const level = legacy ? 4 : Number(unit?.rest.match(/^L([0-4])\. [^\s<>]/)?.[1]);
+	if (howToRead && !bodyText(howToRead).includes(legacy ? RULE : LEVEL_RULE)) {
+		fail(howToRead.n, `${pr.title}: How to read this lacks the verification rule`);
+	}
+	if (legacy) {
+		for (const name of ["Verify, live.", "Verify, perf."]) {
+			const b = block(name);
+			if (b && !b.rest.startsWith(RULE)) fail(b.n, `${pr.title}: ${name} does not open with the rule`);
+		}
+	} else if (unit) {
+		if (!Number.isInteger(level)) fail(unit.n, `${pr.title}: name L0 to L4 and a reason in Verify, unit.`);
+		const checks = boxes(unit.lines);
+		const reviews = checks.filter((b) => /^Independent review\. \S/.test(b.text));
+		if (!checks.some((b) => b.text.trim() && !b.text.startsWith("Independent review."))) {
+			fail(unit.n, `${pr.title}: missing unit or static check`);
+		}
+		const minimum = level === 4 ? 2 : level === 3 ? 1 : 0;
+		if (new Set(reviews.map((b) => b.text.trim())).size < minimum) fail(unit.n, `${pr.title}: L${level} requires ${minimum} distinct independent review box(es)`);
 	}
 
 	const live = block("Verify, live.");
-	if (live) {
-		if (!LANES.test(live.rest)) fail(live.n, `${pr.title}: Verify, live must name ten lanes, the configured model, and the PR head`);
+	if (live && !omitted(live, level < 2, pr.title)) {
+		if (level === 4 && !LANES.test(live.rest)) fail(live.n, `${pr.title}: Verify, live must name ten lanes, the configured model, and the PR head`);
+		if (level < 4 && live.rest !== "At the PR head.") fail(live.n, `${pr.title}: Verify, live must say "At the PR head."`);
 		const lanes = boxes(live.lines).map((b) => ({ ...b, m: b.text.match(/^Lane (\d+)\. /) }));
 		const numbers = lanes.filter((b) => b.m).map((b) => Number(b.m[1])).sort((a, b) => a - b);
-		if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9,10") fail(live.n, `${pr.title}: lanes are [${numbers.join(",")}], expected 1 to 10`);
+		if (level === 4 && numbers.length !== 10) fail(live.n, `${pr.title}: expected 1 to 10 live lanes`);
+		if (numbers.length < (level === 3 ? 2 : 1) || numbers.some((n, i) => n !== i + 1)) {
+			fail(live.n, `${pr.title}: invalid or missing L${level} live lanes [${numbers.join(",")}]`);
+		}
+		if (level === 4 && !legacy) {
+			const environments = new Set(lanes
+				.map((b) => b.text.match(/Environment `([^`<>]+)`/)?.[1].trim())
+				.filter(Boolean));
+			if (environments.size < 2) fail(live.n, `${pr.title}: L4 needs at least two named environments`);
+			if (!lanes.some((b) => b.text.includes("Regression lane against trunk."))) fail(live.n, `${pr.title}: missing regression lane against trunk`);
+		}
 		for (const lane of lanes) {
 			if (!lane.m) fail(lane.n, `${pr.title}: live box is not a lane`);
-			else if (!/Save `[^`]+`/.test(lane.text)) fail(lane.n, `${pr.title}: lane ${lane.m[1]} names no screenshot`);
-			else if (!lane.text.includes("Pass when")) fail(lane.n, `${pr.title}: lane ${lane.m[1]} has no pass predicate`);
+			else if (!legacy && /<(?:slug|predicate|Scenario\.|first environment|second environment)>/.test(lane.text)) {
+				fail(lane.n, `${pr.title}: lane ${lane.m[1]} contains an unfilled placeholder`);
+			} else if (!/Save `[^`]+`/.test(lane.text)) fail(lane.n, `${pr.title}: lane ${lane.m[1]} names no evidence path`);
+			else if (!/Pass when \S/.test(lane.text)) fail(lane.n, `${pr.title}: lane ${lane.m[1]} has no pass predicate`);
 		}
 	}
 
 	const perf = block("Verify, perf.");
-	if (perf) {
-		const items = boxes(perf.lines).map((b) => b.text.split(" ")[0]);
+	if (perf && !omitted(perf, level < 4, pr.title)) {
+		if (!legacy && perf.rest !== "Required.") fail(perf.n, `${pr.title}: Verify, perf must say "Required."`);
+		const checks = boxes(perf.lines);
+		const items = checks.map((b) => b.text.split(" ")[0]);
+		if (!legacy) {
+			for (const check of checks) {
+				if (!/^\S+\.\s+[^\s<]/.test(check.text) || /<value>/.test(check.text)) {
+					fail(check.n, `${pr.title}: fill in the performance check`);
+				}
+			}
+		}
 		if (items.join("|") !== PERF_ITEMS.join("|")) fail(perf.n, `${pr.title}: perf boxes are [${items.join(", ")}], expected [${PERF_ITEMS.join(", ")}]`);
 	}
 
@@ -176,6 +223,7 @@ for (const pr of prSections) {
 	if (gate) {
 		const gateBoxes = boxes(gate.lines);
 		if (gate.rest.startsWith("None.")) {
+			if (!legacy && !/^None\. [^\s<>]/.test(gate.rest)) fail(gate.n, `${pr.title}: Review gate None needs a reason`);
 			if (gateBoxes.length) fail(gate.n, `${pr.title}: Review gate says None but has boxes`);
 		} else {
 			const text = gate.lines.map((l) => l.text).join("\n");

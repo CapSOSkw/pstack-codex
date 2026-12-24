@@ -2,7 +2,7 @@
 
 Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-poteto-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
 
-pstack gives you four ways in. `$how` explains what the code does now. `$why` digs up the reasons it's shaped that way. `$teach` blends both into one explanation. `$recall` rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+`$how` explains what the code does now. `$why` traces design decisions. `$teach` combines them. `$next` recommends a follow-up from this thread and the current project. `$recall` rebuilds context across recent chats.
 
 ![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues under $how and $why.](./images/understanding.jpg)
 
@@ -49,6 +49,14 @@ $teach me why you implemented it this way and not with a queue. what did you tra
 ```
 
 Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
+
+## Choose a next step with `$next`
+
+```text
+$pstack:next focus on verification before release
+```
+
+[`$next`](../../skills/next/SKILL.md) checks the current goal against the available evidence and suggests one useful follow-up. Review the draft in chat and send it yourself if it fits. When the goal is met, the skill can stop without suggesting more work.
 
 ## Rebuild your own context with `$recall`
 

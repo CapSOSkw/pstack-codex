@@ -7,39 +7,31 @@ Before following this workflow, read [the Codex runtime contract](../../CODEX.md
 
 # Swarm
 
-Resolve the named role line in `~/.codex/pstack-models.md` before each spawn, following `CODEX.md`: missing lines use the default, `auto` and `inherit-parent` omit both overrides, and unavailable choices are reported with inheritance as the explicit fallback. Split `model @ effort` into separate host fields.
-
-## Start
-
-Open a todolist with one entry per phase before launching anything.
-
-1. Frame
-2. Fan out
-3. Aggregate
-4. Report
+Track Frame, Fan out, Aggregate and Report in the current task list.
 
 ## Phase A: Frame
 
-1. State the done predicate and the artifact or report the swarm must return.
-2. Choose the shape. Partition into slices, race N workers on identical briefs, or mix both. For a race or mixed shape, declare `first pass`, `rank all`, or `best-of` before spawning.
-3. Set N from the user or derive it from the shape. N is total workers, not the host concurrency limit.
-4. Pick the worker model from `swarm workers` in `~/.codex/pstack-models.md` when present. Otherwise use `gpt-6-luna @ xhigh`. For a model race, name each arm's model up front. Pick reasoning effort for the job under the Subagents section of **poteto-mode**, using only the active execution tool’s supported values.
-5. Give each worker its own writable output when it writes. When workers verify or measure commits, each brief names the exact SHAs. A measurement brief also names the method (sample count, what one sample is, order). The worker records both in its result.
+1. Name the deliverable, completion criteria and checks. Split distinct coverage into slices. For a race on the same task, declare `first pass`, `rank all` or `best-of` before seeing results. A mixed run needs a selection rule for each race.
+2. Set the total worker count from the request or the work. A concurrency cap alone never requires that many workers. For one small task, stay local unless the request requires delegation or independent verification.
+3. Use each unit’s specific role when it has one. Resolve general work as `swarm workers` through [CODEX.md](../../CODEX.md). For a model comparison, declare the requested models up front. Distinguish a named model requirement from a preference.
+4. Give each unit a short ID. Identify the input version by commit, plus a digest of any relevant staged, unstaged and untracked content. For other artifacts use a version or content digest. Measurements also need sample count, unit and order.
 
 ## Phase B: Fan out
 
-Spawn workers with the available Codex collaboration tools and configured model and reasoning effort. Keep at most the host's available worker capacity in flight, refilling as workers finish until all N have run. Use the default agent only if the current schema exposes an agent selector. All workers use the current host; authenticated tools, browser state, and simulator access follow its permissions.
+Use these dispatch rules for other panels too. Keep their own roles and selection criteria.
 
-For concurrent writers, create separate git worktrees at the requested branch and pass their absolute directories in the briefs. Read-only workers can share the checkout; independent report files outside a checkout do not require worktrees. Serialize workers that need the same browser or simulator state.
-
-Every brief stands alone. Include the goal, scope, exact slice or race arm, how to verify, and what to report. Reports use `PASS`, `ISSUES`, or `BLOCKED` with evidence. A worker that can prove a defect reports `ISSUES` and lists every issue it can prove, not only the first.
-
-If a worker drops out, proceed with N-1 and note it.
+- **Capacity.** The root tracks one budget across the whole tree. Count the coordinator when the limit covers all agents. Start only as many ready units as the remaining user allowance, available host slots and resources permit. Allocate nested work from the same budget. With unknown capacity start one at a time. On a capacity rejection keep the unit queued, use bounded waits and refill as tasks finish. If capacity cannot become available, use the fallback below.
+- **Ownership.** Give each concurrent code writer a separate authorized worktree and branch at the intended base. A new worktree lacks local edits. Include only approved inputs and check the version before writing. With no isolation, serialize writes. Give each shared output one writer. Read-only workers can share stable inputs. Reserve each device, simulator, browser session and mutable build directory for one operator at a time. Confirm release before handoff.
+- **Brief.** Send the goal, unit ID, exact input, absolute working directory, allowed paths and actions, resource assignment, checks and expected evidence. Pass relevant file pointers instead of transcripts. Use the host's supported collaboration tools. Request `PASS`, `ISSUES` or `BLOCKED` with evidence and all proven defects.
+- **Accounting.** Track each attempt as queued, accepted (worker ID), running if observed, then completed, failed or cancelled. Record uncertain state as unknown and reconcile before retrying. Release a slot only on confirmed worker termination or host evidence of availability. Separate requested model and effort from confirmed execution. A submitted request proves neither parallel execution nor the actual model. Leave unobserved fields unknown.
+- **Fallback.** If delegation is unavailable or prohibited, do permissible work locally in sequence. Label it parent work. Leave required independent checks or named assignments blocked. Do not simulate votes, claim parallelism or start extra sessions to bypass limits.
 
 ## Phase C: Aggregate
 
-Read the terminal results. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.
+Check each result against the assigned version, scope, checks and measurement method. Inspect the actual artifact. Ask for missing evidence once when recoverable. Retry a failed unit at most once here, only after resolving the cause and confirming the previous writer stopped. Keep dropouts, missing proof and stale evidence visible as gaps. Recheck affected results on the final integrated version before claiming success.
+
+For coverage every required slice needs a result. Apply each declared race rule only to qualified outputs. For `first pass`, stop launching redundant attempts after a verified winner unless the user requested all runs. Account for any workers still in flight.
 
 ## Phase D: Report
 
-Return one consolidated in-chat report with a result table, issue one-liners, gaps or dropouts, and the race rule when used.
+Give one concise result table with coverage, observed worker outcomes, evidence, model substitutions or unknowns, issues, gaps and any race rule. Omit raw worker logs.

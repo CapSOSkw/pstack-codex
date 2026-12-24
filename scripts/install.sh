@@ -8,6 +8,6 @@ if [[ -n "$(find "$repo_root/plugins/pstack" -name node_modules -print -quit)" ]
 fi
 "$repo_root/scripts/validate.sh"
 codex plugin marketplace add "$repo_root"
-codex plugin add pstack@pstack-codex
+codex plugin add pstack@capsoskw-pstack
 # shellcheck disable=SC2016
-printf '%s\n' 'Installed. Start a new Codex task and invoke $setup-pstack.'
+printf '%s\n' 'Installed. Start a new Codex task and invoke $pstack:poteto-mode. Model setup is optional via $pstack:setup-pstack.'

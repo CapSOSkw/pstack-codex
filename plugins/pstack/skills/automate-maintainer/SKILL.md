@@ -37,6 +37,6 @@ Run skill-creator's validator and check links, collisions, visibility, and evide
 
 ## Land and refresh
 
-Save within the user's authorized scope. For repository work, branch from its actual default branch, commit, and open a PR; merge only when authorized and checks pass. Personal updates can be saved in place. Show the concrete result and meaningful gaps without asking again for approval already given.
+Save within the user's authorized scope. For repository work, follow CODEX.md for authorized Git operations and verification. Personal updates can be saved in place. Show the concrete result and meaningful gaps without asking again for approval already given.
 
 On refresh, collect since the recorded evidence cutoff and reassess older rules against counterexamples. Record the new cutoff. Creating a mode does not authorize external messages, reviews, approvals, unrelated merges, or recurring crawls. Schedule refresh only when requested through the supported Codex automation flow.

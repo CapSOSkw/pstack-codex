@@ -9,7 +9,7 @@ Before following this workflow, read [the Codex runtime contract](../../CODEX.md
 
 Mine the current conversation for durable learnings, then route them into skill edits.
 
-Resolve the named role line in `~/.codex/pstack-models.md` before each spawn, following `CODEX.md`: missing lines use the default, `auto` and `inherit-parent` omit both overrides, and unavailable choices are reported with inheritance as the explicit fallback. Split `model @ effort` into separate host fields.
+Resolve these roles through CODEX.md only when delegation is both useful and permitted. For a narrow question, use the relevant evidence directly. Reuse prior findings while their sources and scope still match.
 
 ## When to invoke
 
@@ -27,15 +27,15 @@ Three asynchronous `spawn_agent` calls in capacity-bounded waves using the `defa
 
 | Lens | `model` | Prompt template |
 |---|---|---|
-| Judgment | `reflect judgment, divergent, synthesizer` (default `gpt-6-astra @ xhigh`) | `references/judgment-reviewer.md` |
-| Tooling | `reflect tooling` (default `gpt-6.1-sol @ xhigh`) | `references/tooling-reviewer.md` |
-| Divergent | `reflect judgment, divergent, synthesizer` (default `gpt-6-astra @ xhigh`) | `references/divergent-reviewer.md` |
+| Judgment | `reflect judgment, divergent, synthesizer` | `references/judgment-reviewer.md` |
+| Tooling | `reflect tooling` | `references/tooling-reviewer.md` |
+| Divergent | `reflect judgment, divergent, synthesizer` | `references/divergent-reviewer.md` |
 
 Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in their final response.
 
 ## 3. Synthesize
 
-One `spawn_agent` call using the `default` agent and `reflect judgment, divergent, synthesizer` line (default `gpt-6-astra @ xhigh`) in normal write-capable mode. The synthesizer spot-verifies citations and may need inherited MCP tools. Use `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. The synthesizer returns a structured Accepted / Rejected / Backlog list.
+One `spawn_agent` call using the `default` agent and `reflect judgment, divergent, synthesizer` line in normal write-capable mode. The synthesizer spot-verifies citations and may need inherited MCP tools. Use `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. The synthesizer returns a structured Accepted / Rejected / Backlog list.
 
 ## 4. Structural enforcement check
 
@@ -45,7 +45,7 @@ Move any Accepted item that a lint rule, script, metadata flag, or runtime check
 
 Present the synthesizer's full Accepted / Rejected / Backlog output and wait for explicit approval before applying any Accepted edit. The user picks the subset and may redirect routings. Skill changes affect every future agent in the org. Do not auto-apply.
 
-File each Backlog item to your team's devex or backlog tracker without waiting. Only the Accepted list waits for approval.
+List Backlog items in the reply. File an item externally only when the user authorized that action and destination. Check for existing issues before creating duplicates.
 
 Never edit a skill under `plugins/cache/`. Before approval, show its destination: `.agents/skills/<skill>/` for the repository, or `$CODEX_HOME/skills/<skill>/` (default `~/.codex/skills/<skill>/`) for personal skills. After approval, copy the skill folder there and edit the copy. Never open a PR or push.
 

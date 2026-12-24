@@ -15,22 +15,22 @@ fork it. improve it. make it yours. PRs are welcome!
 ## install
 
 ```bash
-codex plugin marketplace add /absolute/path/to/pstack-codex
-codex plugin add pstack@pstack-codex
+codex plugin marketplace add CapSOSkw/pstack-codex
+codex plugin add pstack@capsoskw-pstack
 ```
 
-Clone the pstack-codex repository first, or run its `scripts/install.sh`. Start a new Codex task after installation. Personas are loaded from bundled instructions; optional custom-agent templates are not automatically registered by the plugin manifest. See [the runtime contract](CODEX.md) for host prerequisites and behavioral differences.
+For a local install instead, run `./scripts/install.sh` from the root of [the fork](https://github.com/CapSOSkw/pstack-codex). Start a new Codex task after installation. Personas are loaded from bundled instructions; optional custom-agent templates are not automatically registered by the plugin manifest. See [the runtime contract](CODEX.md) for host prerequisites and behavioral differences.
 
 ## get started
 
 two steps:
 
-1. run [`$setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
+1. Optionally run [`$setup-pstack`](./skills/setup-pstack/SKILL.md) to review or override role assignments.
 2. use [`$poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`$poteto-help`](./skills/poteto-help/SKILL.md).
 
-that's it. the other skills are situational; the mode skill uses them as needed. out of the box, fast code goes to gpt-6-luna, exploration to gpt-6.1-sol, tooling review to gpt-6.1-sol, and the hardest judgment to gpt-6-astra. [`$setup-pstack`](./skills/setup-pstack/SKILL.md) changes any role.
+The [role table](docs/model-defaults.json) sets model and effort per task. See [routing rules](docs/model-routing.md) for overrides and fallback. Small tasks can stay local. For changes, apply [risk-based verification](docs/verification.md). Publishing requires authorization.
 
 ## usage
 
@@ -77,7 +77,7 @@ morning.
 | [pause safely](./skills/poteto-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [multi-phase plan](./skills/poteto-mode/playbooks/multi-phase-plan.md) | work that spans phases or stacked PRs. |
 | [worktree cleanup](./skills/poteto-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
-| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
+| [opening a pr](./skills/poteto-mode/playbooks/opening-a-pr.md) | open a requested PR with a focused diff and evidence. |
 
 </details>
 
@@ -85,7 +85,7 @@ morning.
 
 when invoked it:
 
-1. matches your task to a [playbook](./skills/poteto-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
+1. handles a focused question or small edit directly, or selects the appropriate [playbook](./skills/poteto-mode/playbooks/) and tracks the applicable steps.
 2. routes to the other skills as the steps fire.
 3. writes unslopped replies framed for the consumer and the maintainer.
 
@@ -118,6 +118,7 @@ $interrogate review this pr.
 | [`$poteto-mode`](./skills/poteto-mode/SKILL.md) | default entry point for any non-trivial task. |
 | [`$how`](./skills/how/SKILL.md) | you want a walkthrough of how a subsystem works. |
 | [`$why`](./skills/why/SKILL.md) | you want to know why something was built this way. discovers available MCPs at run time and queries each evidence category in parallel (source control, issue tracker, long-form docs, real-time chat, infra observability, error tracking, analytics warehouse). |
+| [`$next`](./skills/next/SKILL.md) | choose one useful next action from the current thread and project, then draft a prompt without running it. |
 | [`$recall`](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
 | [`$ketchup`](./skills/ketchup/SKILL.md) | Understand what changed in this chat, with visuals and every pending decision explained. |
 | [`$ketchup-video`](./skills/ketchup-video/SKILL.md) | you want the `$ketchup` catch-up as a short subtitled video of slides, with the calls waiting on you as text under it. |
@@ -125,7 +126,7 @@ $interrogate review this pr.
 | [`$architect`](./skills/architect/SKILL.md) | you're about to write code that crosses a function boundary and want the caller's usage, types, and module shape settled first. |
 | [`$arena`](./skills/arena/SKILL.md) | you want N parallel attempts at the same thing, then to grab the best parts of each. |
 | [`$swarm`](./skills/swarm/SKILL.md) | you want N parallel workers across different slices or races, then one aggregated report. |
-| [`$interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want different models to try to break it, keeping only findings a run proves. |
+| [`$interrogate`](./skills/interrogate/SKILL.md) | you have a diff and want independent reviewers to try to break it, keeping only findings a run proves. |
 | [`$automate-me`](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [`$automate-maintainer`](./skills/automate-maintainer/SKILL.md) | you want modes based on one or more named GitHub maintainers' code and review conventions. |
 | [`$automate-team`](./skills/automate-team/SKILL.md) | you want to discover a repository's core contributors and capture their shared conventions and differences. |
@@ -258,9 +259,7 @@ codex plan mode works with pstack. if you want a plan, [`$poteto-mode`](./skills
 
 type [`$automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
 
-models are configurable too. type [`$setup-pstack`](./skills/setup-pstack/SKILL.md). it writes `~/.codex/pstack-models.md`, which delegating skills read before spawning agents. absent roles keep their defaults.
-
-when a default changes, a rule written before the change still pins the old default. delete those role lines, or delete the file, then run `$setup-pstack` again. a rerun preserves configured models, lists, and inheritance aliases unless you choose a replacement.
+Use [`$setup-pstack`](./skills/setup-pstack/SKILL.md) to preview or change `pstack-models.md` in the active Codex home. Existing role pins stay in place until you explicitly reset them.
 
 ## automations
 

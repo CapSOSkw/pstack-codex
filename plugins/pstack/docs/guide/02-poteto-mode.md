@@ -1,6 +1,6 @@
 # Route work through `$poteto-mode`
 
-`$poteto-mode` is the front door. You give it a goal, it matches one of twenty-three playbooks, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+`$poteto-mode` handles focused questions and small changes directly. For larger tasks it selects from twenty-three playbooks, tracks applicable steps and reads the skills it needs.
 
 ![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a $poteto-mode departure board listing BUG FIX, FEATURE, and INVESTIGATION.](./images/router.jpg)
 
@@ -9,7 +9,8 @@
 ```mermaid
 flowchart TD
     A[Your prompt] --> B[poteto-mode]
-    B --> C[Read the Principles section]
+    B --> C[Check scope and risk]
+    C -->|Focused question or small edit| K
     C --> D{Match the task}
     D -->|Read-only question| E[Investigation]
     D -->|Defect| F[Bug fix]
@@ -35,7 +36,7 @@ You don't write a spec. You say what's wrong or what you want, plus anything you
 $poteto-mode users get two notifications after a retry. repro first, then fix and verify.
 ```
 
-That's a Bug fix prompt. "repro first" is a real constraint, not politeness, and the playbook honors it. Watch the todo list fill with the Bug fix steps. A skipped step stays visible with `skip: <reason>`.
+The Bug fix playbook requires a reproduction. Check that the report compares the same scenario before and after the fix and names any gap.
 
 ## What goes in a prompt
 

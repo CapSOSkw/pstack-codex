@@ -1,6 +1,6 @@
 ---
 name: why
-description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Discovers available MCPs and queries each evidence category (source control, issue tracker, long-form docs, real-time chat, infrastructure observability, error tracking, product analytics warehouse) in parallel, then returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
+description: "Trace design rationale, regressions and thresholds from authorized project records. Separate documented decisions from inference. Use how for runtime behavior."
 ---
 
 Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
@@ -9,7 +9,7 @@ Before following this workflow, read [the Codex runtime contract](../../CODEX.md
 
 Investigate the motivation and intent behind code. The companion `how` skill answers what the code does and how it works. `why` answers what forces led to its shape.
 
-Resolve the named role line in `~/.codex/pstack-models.md` before each spawn, following `CODEX.md`: missing lines use the default, `auto` and `inherit-parent` omit both overrides, and unavailable choices are reported with inheritance as the explicit fallback. Split `model @ effort` into separate host fields. Pick reasoning effort for the job under the Subagents section of **poteto-mode**, using only the active execution tool’s supported values.
+Resolve these roles through CODEX.md only when delegation is both useful and permitted. For a narrow question, use the relevant evidence directly. Reuse prior findings while their sources and scope still match.
 
 Use Codex collaboration tools within available capacity. Forbid writes and mutating tools in every investigator and synthesizer prompt. MCP availability follows the active host permissions; do not pass Cursor readonly or agent-mode parameters.
 
@@ -25,11 +25,11 @@ If the target is vague ("why do we do it this way?" with no clear referent), mak
 
 ## Step 2. Establish the Code Anchor
 
-Before spawning investigators, build the seed context inline: file paths and line ranges, key symbols (functions, classes, constants), the last few commits touching the target, PR numbers from merge commits (pattern `(#1234)` in the subject line), and any linked ticket IDs. Run `git blame -L <start>,<end> <file>` for last-touch commits, `git log --follow -p -- <file>` for full history with patches through renames, `git log --oneline -20 -- <file>` for recent commits with PR numbers visible, and `git log -1 --format=%B <commit>` to extract PR numbers. Then pull the PR bodies and discussion for any substantive commit: `gh pr view <number> --json title,body,author,createdAt,mergedAt,labels,closingIssuesReferences,comments,reviews`. This anchor goes to every investigator and to the synthesizer.
+Identify the relevant file, symbol and change. Within the permitted sources, use focused history such as `git blame -L <start>,<end> <file>` and `git log --follow -p -- <file>` as needed. Follow relevant PRs and tickets when available. For a narrow question resolved by the primary record, cite it, distinguish inference from documented reasons and stop.
 
-## Step 3. Spawn Parallel Investigators
+## Step 3. Investigate remaining gaps
 
-**Default to the full parallel investigation.** The goal is a complete coverage map, not a minimal one. Document the null, don't skip the search.
+Use the categories below to select relevant evidence. For an explicitly comprehensive investigation, account for every requested source, including unavailable ones. If delegation is unavailable or unnecessary, examine sources locally and synthesize the answer directly.
 
 ### Discovery
 
@@ -45,13 +45,13 @@ Map each available MCP to one evidence category:
 6. Error / exception tracking
 7. Product analytics warehouse
 
-Source control is always available through git and `gh`. For the other six, classify using the MCP name, server instructions, tool names, and resource descriptors. If an MCP could fit more than one category, choose the one matching its primary evidence. Record ambiguous cases in the coverage map.
+Check whether Git history and an authenticated forge reader are available for this workspace. For the other six categories, use the exposed MCP descriptions and read tools to identify relevant sources. Respect the requested source scope.
 
-Spawn one investigator per category that has a matching MCP, in capacity-bounded waves, each owning exactly one tool or MCP. Don't ask one agent to cover multiple MCPs. Use the `why investigators` role, default `gpt-6.1-sol @ xhigh`.
+For authorized parallel investigation, assign one relevant source per investigator within the shared capacity budget. Use `why investigators` via CODEX.md.
 
 Subagent config (each):
 - use the default agent only if the current spawn schema exposes an agent selector
-- `model`: the `why investigators` line (default `gpt-6.1-sol @ xhigh`)
+- `model`: the `why investigators` line
 - Read-only investigation: forbid writes and mutating tools in the prompt. MCP access follows the host permissions; do not pass a readonly parameter.
 
 Each investigator's prompt is `references/investigator-prompt.md` filled in, plus:
@@ -61,9 +61,9 @@ Each investigator's prompt is `references/investigator-prompt.md` filled in, plu
 
 ### Investigator roster, one per available evidence category
 
-Each category below is uniquely positioned to surface one shape of "why", shown after "Best at". Use it to know what to expect back, to name a gap when a category returns empty, and, only in the rare provably-irrelevant case, to justify a skip.
+When a relevant source is missing or returns no evidence, explain how that limits the conclusion.
 
-1. **Source control** (git history, `gh` for PRs, code comments, tests). Always spawn, the only guaranteed source. Best at *implementation-time rationale captured during review*.
+1. **Source control** (git history, `gh` for PRs, code comments, tests). Best at *implementation-time rationale captured during review*.
 2. **Issue / ticket tracker** (e.g. Linear, Jira, GitHub Issues, Plane, Shortcut MCP). Best at *the product or business forcing function*. Strongest when the why is external to engineering.
 3. **Long-form documents** (e.g. Notion, Confluence, Google Docs, Coda MCP). Best at *long-form design rationale*, written out before it becomes code.
 4. **Real-time team chat** (e.g. Slack, Discord, Microsoft Teams, Mattermost MCP). Best at *real-time deliberation that never reached a doc*. Especially important when the source control, ticket, and doc paper trail is thin.
@@ -71,21 +71,12 @@ Each category below is uniquely positioned to surface one shape of "why", shown 
 6. **Error / exception tracking** (e.g. Sentry, Rollbar, Bugsnag, Airbrake MCP). Best at *the specific exceptions and error trajectories that motivated defensive or corrective code*. Strongest for catch blocks, null guards, type checks, retries, and other defenses.
 7. **Product analytics warehouse** (e.g. Databricks, Snowflake, BigQuery, ClickHouse, dbt, Redshift MCP). Best at *product and data reality that shaped the code*. Strongest for flag-gated code, experiment-driven ships, data migrations, and "where did this number come from" questions.
 
-### When to skip an investigator
-
-Only with an **explicit, written justification** that goes in the final Sources Consulted. Two valid reasons:
-
-- **No MCP is available for that category** in this environment. Flag it as a gap, not a choice: "Real-time team chat skipped. No matching MCP available, so the conversational record was not searchable."
-- **The source is provably irrelevant**, not just "probably irrelevant." A high bar: "Error / exception tracking skipped. Target is a build-time script with no runtime code path."
-
-If your scope assessment suggests a single-commit trivial target where the PR description already contains the complete answer, you may answer inline **only after** confirming all seven available category searches would be redundant. Say so explicitly. This should be rare.
-
 ## Step 4. Synthesize
 
-Spawn one synthesizer subagent:
+Combine findings locally unless a separate synthesis adds value and delegation is allowed. For a delegated synthesis use the following instructions.
 
 - use the default agent only if the current spawn schema exposes an agent selector
-- `model`: the `why synthesizer` line (default `gpt-6-astra @ xhigh`)
+- `model`: the `why synthesizer` line
 - Read-only investigation: forbid writes and mutating tools in the prompt. MCP access follows the host permissions; do not pass a readonly parameter.
 
 The synthesizer gets:
@@ -97,7 +88,7 @@ The synthesizer gets:
 
 ## Step 5. Present
 
-Present the synthesizer's output to the user. You may lightly edit for clarity or add context from the conversation, but **do not rewrite the confidence language**.
+Verify citations and preserve the distinction between observed facts, supported inferences and unresolved gaps.
 
 ## Output Format
 

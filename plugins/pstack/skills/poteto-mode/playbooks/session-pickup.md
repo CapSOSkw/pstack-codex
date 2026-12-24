@@ -1,13 +1,10 @@
 ### Session pickup
 
-Pick reasoning effort for the job under the Subagents section of **poteto-mode**, using only the active execution tool’s supported values.
+Resume from the last verified state. A handoff preserves context and does not extend permission.
 
-**You own the resume point. Read the prior trail, don't redo it.**
+1. Read the [checkpoint](pause-safely.md#checkpoint) and current request first. For missing context, use the supplied task, branch or authorized workspace history. Under `${CODEX_HOME:-$HOME/.codex}/sessions/YYYY/MM/DD/`, inspect only session metadata until `session_meta.payload.cwd` exactly matches this workspace. Read relevant decisions and the last messages only. For long histories delegate a bounded extraction only when permitted.
+2. Match the handoff to the current working directory, branch, head, local changes and untracked files. Check live PR or job state only where relevant and permitted. Confirm each outstanding worker, resource owner and pending external action before repeating anything. A recorded agent ID alone cannot establish liveness. If state is unknown, hold conflicting actions and continue independent work.
+3. Reconcile each unit as complete, in flight, pending, stale or blocked. Inspect original evidence against the goal. Reuse valid results on unchanged inputs. Recheck affected work when the artifact, environment or requirements changed, or proof is missing. Preserve unrelated edits and previous retry counts.
+4. If the user requested only a status report, stop after reporting. Otherwise route the remaining authorized work to its playbook. Reuse a verified active owner for the same task, or assign a replacement only after confirming release. Revalidate model choices, capacity and permissions against the current host.
 
-1. Locate the prior trail. Search `~/.codex/sessions/YYYY/MM/DD/*.jsonl`, but keep only files whose first `session_meta.payload.cwd` exactly matches the active workspace. A Codex task URL or pushed branch is also a valid trail. Read metadata and the last messages first, then scan back for decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill).
-2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. The prior trail is authoritative input. Resist the bias to re-derive it.
-3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
-4. Route the remaining work to the matching playbook and pick the verdict: continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run. The pickup playbook ends here. The routed playbook owns the rest.
-5. Verify the inherited claims against the original goal on the real artifact (the **principle-prove-it-works** skill). A passing prior self-report is not the proof.
-
-**Reply:** where the prior agent stopped, what you inherited vs redid (ideally nothing redone), the resume point, and the outcome.
+**Reply** with the prior stop point, reused evidence, changes since the checkpoint, unresolved state and outcome.

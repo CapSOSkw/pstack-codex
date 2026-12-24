@@ -7,7 +7,7 @@ Before following this workflow, read [the Codex runtime contract](../../CODEX.md
 
 # Architect
 
-Sketch types, function signatures, class shapes, and module boundaries with `not implemented` bodies and pseudocode. Synthesize across multiple model perspectives, then fill in code against the chosen sketch.
+For a design-only request, keep the sketch in the response and stop before implementation. Sketch types, function signatures, class shapes, and module boundaries with `not implemented` bodies and pseudocode. Synthesize across independent designs, then fill in code against the chosen sketch.
 
 ## Start
 
@@ -29,7 +29,7 @@ Skip Phase A only when the work is genuinely greenfield with no surrounding syst
 
 Run the **arena** skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt.
 
-Take the `architect runners` line from `~/.codex/pstack-models.md` in place of Arena's `arena runners` line. Missing lines use `gpt-6-astra @ xhigh` and `gpt-6-luna @ xhigh`. Alias and unavailable entries follow the runner rules in Arena Phase A.
+Resolve `architect runners` through CODEX.md in place of Arena’s `arena runners`. If delegated exploration is unavailable, compare the designs locally and label the limits of that comparison.
 
 Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape.
 
@@ -39,13 +39,9 @@ Compare viable candidates on interface depth. Prefer the design that hides more 
 
 Arena returns one synthesized design package. Its synthesis decision fills the rationale's "Synthesis decision" section.
 
-## Phase C: Agree (opt-in)
+## Phase C: Agree on scope
 
-Default: proceed directly to implementation with the synthesized design. No human checkpoint.
-
-Opt in to a checkpoint when the invoker explicitly asks: "$architect with checkpoint," "stop and show me before implementing," or similar. Then surface the synthesized design and pause for sign-off.
-
-The synthesis can ship as its own commit either way, as the "scaffold first" mode of the **foundational-thinking** principle skill. Planned and scoped breakage during fill-in is fine, per the **outcome-oriented-execution** principle skill. For adversarial pressure on the design before implementing, run the **interrogate** skill on the synthesized sketch.
+For a design, review or planning request, return the recommendation and unresolved decisions here. For an implementation request, proceed unless the user asked for a checkpoint or an unresolved product decision changes the result. Keep any commit within CODEX.md’s authorized scope.
 
 If the human pushes back on the shape (in a checkpoint or after the fact), treat that as Phase A evidence. Re-ground and re-run Phase B before writing more code.
 

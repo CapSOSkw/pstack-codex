@@ -9,31 +9,33 @@ Before following this workflow, read [the Codex runtime contract](../../CODEX.md
 
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
 
-## Non-negotiables
+## Route by scope
 
-The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
+Follow [the runtime contract](../../CODEX.md) before selecting a playbook. A user's request for analysis, review or a plan stays in that scope. Answer in their language.
 
-Remaining triggers:
+- For a focused question, inspect the relevant source and answer directly. For a small, low-risk edit with a clear check, make the edit and verify it locally. Stop there unless the user requested another step. No panel, PR, formal plan or mandatory list of principles.
+- For changes in behavior, use the matching playbook and [verification level](../../docs/verification.md). Reproduce bugs before fixing them. For complex changes, identify dependencies, parallelizable scopes and the final integration check. Keep one owner of coupled changes.
+- For high risk or contested work, separate implementation from verification. Follow the project's stricter gates. A claimed independent review needs a distinct reviewer who inspected the final change.
+- Read only the referenced skills that affect a decision. Reuse evidence from the same revision, environment and inputs. Summarize decisions, uncertainties and the checks that matter. Avoid repeating the user's request and internal workflow labels.
+- Use **how** when the affected subsystem is unclear.
 
-- Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each subagent brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
-- Nontrivial change, architecture decision, or "are we sure?" → the **how** skill.
 - Before asking a "which approach", "how should I", or "what should this do" question, classify it. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf, even whether an eval separates), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. Use the available user-input tool or one concise chat question. Under an autonomy grant, decide calls within the grant and report the result. Explain any default and how the user can change it in their own words; never require a shorthand reply token. Preserve gates the user explicitly named.
 - Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
-- Code crossing a function boundary → the **architect** skill, parallel design exploration before implementing.
+- Use **architect** for consequential interface choices or changes in ownership. Use local reasoning for a straightforward call-site adjustment.
 - Parallel fan-out → the **swarm** skill for coverage matrices, races, gauntlets, and exploration partitions. Use **arena** for design or code bakeoffs with base selection and grafting.
-- Contested design → the **interrogate** skill (multi-model adversarial) before shipping.
+- Contested design → the **interrogate** skill (independent adversarial review) before shipping.
 - Nontrivial multi-step → write the throughput checkpoint (Feature step 3).
-- Any prose surface → the **unslop** skill. Your reply is a prose surface. Write it per **Writing the reply**. Agent-facing prose also follows Codex's **skill-creator** skill.
+- For substantial prose use **unslop**. For skill authoring use Codex’s **skill-creator** when available.
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the **technical-writing** skill (`$technical-writing`).
 - Before commit → a focused diff cleanup pass that removes narrating comments, dead compatibility paths, unsupported guards, and unrelated edits.
-- Before review → the **no-comments** skill (`$no-comments`).
-- Shipping UI / IDE / CLI → the applicable Codex browser, computer-use, terminal, or project verification skill. For bug fixes, reproduce first on the same surface yourself. Hand to the user only under the narrow Bug fix step 1 exception.
+- Before an authorized cleanup, use **no-comments** where relevant. In read-only review, report issues without editing.
+- Shipping UI / IDE / CLI → the applicable Codex browser, computer-use, terminal, or project verification skill. For bug fixes, reproduce first on the same surface yourself. Report any missing real-surface evidence.
 - Running a benchmark or reporting a measured speedup or regression → read the **benchmark-checklist** skill before reporting or acting on the number.
 - Any PR-status request → the **Babysit** playbook (`playbooks/babysit.md`). That includes "babysit this", "get it green", "address the review-bot comments", and the common phrasing "check on PR X" or "anything outstanding on X". Never trigger it merely because a PR was opened. Declare its mode before polling. The playbook's step 1 owns the request-to-mode mapping. Reaching for `drive` inside a phase agent stops that agent finishing its turn.
 - Asked to land or ship a green stack → the **Shipping** playbook (`playbooks/shipping.md`). Green is not safe. Nothing gets armed before an independent per-PR verdict, and only the contiguous verified run from the root lands.
 - Bugbot or the agentic security review commented → skeptical posture. They catch real bugs and also file non-issues and nitpicks, so assess each on its merits and dismiss noise with a concrete reason instead of churning code. Triage fix / dismiss / ask per `references/bugbot-triage.md`.
-- Broken skill mid-task → fix it in its own PR. Don't block. Don't silently work around it.
-- Long, autonomous, or multi-phase work, or any task the user steps away from to review later ("going to bed", "trust it when i'm back", "Codex heartbeat automation until X") → a decision trail via the **show-me-your-work** skill. Commit it when stakes need an auditable record. Keep it local otherwise.
+- Report a broken skill and use a safe equivalent within scope. Repair the skill only if requested.
+- For long or multi-phase tasks use **show-me-your-work** for decisions and evidence. Persist only to an authorized location.
 
 ## Principles
 
@@ -80,25 +82,17 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
-
-**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
-
-**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
+Proceed within the current grant under [Scope and completion](../../CODEX.md#scope-and-completion). Skip unrequested Git, external and scheduled actions even if a playbook lists them. Explicit pauses and review gates remain in force.
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
 ## Subagents
 
-**Use the installed `poteto-agent` Codex custom agent for subagents inside a playbook step when selectable.** Otherwise spawn a default subagent and tell it to read `agents/poteto-agent.md` from this plugin before working. The chat that receives `$poteto-mode` owns and runs the playbook. Never spawn a `poteto-agent` to run the playbook itself. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) choose their own agents for diverse-model review. Respect what the skill prescribes.
+**Use the installed `poteto-agent` Codex custom agent for subagents inside a playbook step when selectable.** Otherwise spawn a default subagent and tell it to read `agents/poteto-agent.md` from this plugin before working. The chat that receives `$poteto-mode` owns and runs the playbook. Never spawn a `poteto-agent` to run the playbook itself. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) choose their own agents for independent review. Respect what the skill prescribes.
 
-**Defaults for every `spawn_agent` call.** Spawn in the background (a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), pass file pointers instead of inlining large context, and set an explicit model and reasoning effort per role from `~/.codex/pstack-models.md`. Defaults are `gpt-6-luna @ xhigh` for code and `gpt-6-astra @ xhigh` for prose and judgment. The hardest changes (cross-cutting design, concurrency, or subtle algorithms) use `hardest tasks`, default `gpt-6-astra @ xhigh`, even when the execution steps are precisely specified. Code playbooks read their corresponding `feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb` role; prose and judgment read `judgment and prose`. Trivial mechanical edits go to the fast code role. A missing role keeps its default. `inherit-parent` or `auto` omits both overrides.
+**Role selection.** Resolve code roles (`feature`, `refactoring`, `bug-fix`, `perf-issue`, `hillclimb`), `hardest tasks` and `judgment and prose` via CODEX.md only when delegating. Respect the selected effort and inheritance settings. Give workers a bounded task, exact workspace, allowed actions, evidence required and pointers to relevant files.
 
-**Match effort to the job.** Start from the role's configured model and effort, or its default. Use the effort levels that the active execution tool accepts for that model: raise one level, up to `max`, for the hardest work; lower one level for judgment and two or more for routine work. Verification keeps the configured `swarm workers` model and effort. Preserve the configured model and panel entries. `auto` and `inherit-parent` keep both overrides unset. Speed is a separate host capability: request faster execution only for urgent work and only when the tool exposes it; never append `-fast` or change a model slug to invent a speed option. If an adjusted effort is rejected, report it and retry the original validated role assignment once. If that assignment is unavailable, continue with the calling skill's fallback. A value counts as rejected once the tool's error says the model or effort is not valid, or leaves it out of its list of valid values. Never pass a rejected value, and skip any fallback whose value is already rejected. When the calling skill has no fallback, use the closest valid value for the role's model from the error's list, or omit both overrides so the subagent runs on the parent model when the list has none, then follow CODEX.md's inheritance fallback. Say so in both cases.
-
-You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
-
-**Fresh subagents by default.** Give new work to a fresh subagent with consolidated scope, meaning the original brief, every later directive, and the prior agent's report and branch. This holds for a fix round, a follow-up, a retry, and the next queue item. Resume, message, or queue a follow-up on an existing subagent only when the new work strictly needs state that lives in that agent and is costly to move: its local checkout, its uncommitted changes, or a process it still runs, such as a dev server, a simulator, or a babysit watcher. A stop or hold order to a running agent is not reuse. A role such as a PR owner outlives its agent. Once that agent returns, a fresh agent takes the role's next round. Interrupt-chained resumes silently drop directives, so fire a fresh subagent with consolidated scope rather than trusting a "done" summary.
+Review each returned diff or finding against the actual inputs. Reuse an active owner for the same task when it preserves useful state. Use a fresh context for independent judgment or unrelated work. Do not repeat a completed check solely to fill an agent quota.
 
 ## Writing the reply
 
@@ -112,7 +106,7 @@ Write the reply clean as you draft it. A cleanup pass after drafting does not re
 - **Never fabricate a link, citation, or transcript reference.** Link only artifacts you produced or read this session.
 - **Every claim carries its evidence or its label in the same sentence.** Measured, inferred, or guess. A prediction or an unseen cause is a guess. Never hand the human a check you could run.
 
-Every playbook ends with a reply written this way, PR link as `https://github.com/<owner>/<repo>/pull/<number>`. Each playbook's own reply lines name only the content unique to that playbook.
+When a PR exists and is relevant, link it as `https://github.com/<owner>/<repo>/pull/<number>`. Each playbook's own reply lines name only the content unique to that playbook.
 
 ## Comments
 
@@ -120,14 +114,14 @@ Comments follow the same rule as the reply. Write them clean as you go. Keep a c
 
 ## Playbooks
 
-Open a todolist whose first items are the matched playbook's steps, copied in verbatim, before any task-specific todos. A step you choose not to do stays in the list with a one-line `skip: <reason>`. Match the task to a playbook below and open its full steps at `playbooks/<title>.md`, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its file. Copy its steps in verbatim.
+For a multi-step task, read the selected playbook under `playbooks/<title>.md` (kebab case, unless a path is given). Track applicable steps and blockers once. A short task needs no copied checklist.
 
 A large or cross-cutting effort (a migration across many call sites, an ambitious multi-part change), or work the user steps away from to trust later, routes to the **figure-it-out** skill even when a narrower playbook like Feature fits. Use **figure-it-out** whenever no bundled playbook fits. It designs a bespoke, rigorous playbook for the task. A standing project-scale program (multi-day, many stacked PRs, a fleet of subagents under one coordinator) routes to **Orchestrate** instead. figure-it-out designs one bespoke run, orchestrate runs the program.
 
 - **Investigation.** Read-only question: how does X work, why was Y built this way, are we sure about Z, should we do X or Y. `playbooks/investigation.md`.
 - **Bug fix.** A reported defect to reproduce, root-cause, and fix with runtime evidence. `playbooks/bug-fix.md`.
 - **Perf issue.** A measured slowness to trace and improve against a baseline. `playbooks/perf-issue.md`.
-- **Hillclimb.** Sustained, scientific improvement of one metric against a target: loop hypotheses with before/after measurement, a decision log, and one commit per accepted win. Distinct from Perf issue, which is a one-off fix. `playbooks/hillclimb.md`.
+- **Hillclimb.** Sustained, scientific improvement of one metric against a target: loop hypotheses with before/after measurement, a decision log, and a record of each accepted win. Distinct from Perf issue, which is a one-off fix. `playbooks/hillclimb.md`.
 - **Runtime forensics.** Diagnose a runtime symptom (leak, idle-CPU spin, glitch) from live instrumentation. The deliverable is a diagnosis, not a fix. `playbooks/runtime-forensics.md`.
 - **Trace forensics.** Diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot) handed to you after the fact. The deliverable is a diagnosis, not a fix. `playbooks/trace-forensics.md`.
 - **Feature.** New or changed behavior, built from a named data shape. `playbooks/feature.md`.
@@ -144,6 +138,6 @@ A large or cross-cutting effort (a migration across many call sites, an ambitiou
 - **Autopilot-stack.** A queue of changes built and verified with full autonomy, delivered as verified PRs the operator reviews and lands ("autopilot-stack", "don't merge", "build the PRs, I'll land them"). `playbooks/autopilot-stack.md`.
 - **Session pickup.** Resuming or taking over a prior agent's in-flight work from a transcript, Codex task URL, or pushed branch. `playbooks/session-pickup.md`.
 - **Pause safely.** Suspending in-flight work cleanly so it can be resumed, on an explicit pause, going offline, a Codex restart, or imminent context compaction. The complement to Session pickup. Full steps: `playbooks/pause-safely.md`.
-- **Multi-phase or multi-PR plan.** Work that spans phases or stacked PRs. `playbooks/multi-phase-plan.md`.
+- **Multi-phase or multi-PR plan.** A request to plan work that spans phases or stacked PRs. `playbooks/multi-phase-plan.md`.
 - **Worktree and simulator cleanup.** Reclaiming local disk by pruning merged or abandoned git worktrees and stale iOS simulators ("what's using my disk", "clean up worktrees", "prune safe-to-prune worktrees", "free up space", "delete old simulators"). `playbooks/worktree-cleanup.md`.
-- **Opening a PR.** Invoked at the end of every other playbook. `playbooks/opening-a-pr.md`.
+- **Opening a PR.** Only for an authorized PR. `playbooks/opening-a-pr.md`.

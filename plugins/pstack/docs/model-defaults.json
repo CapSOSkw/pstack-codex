@@ -1,0 +1,16 @@
+{
+  "default": "gpt-6.3-astra @ high",
+  "exceptions": {
+    "how explorer": "gpt-6.2-sol @ high",
+    "why investigators": "gpt-6.2-sol @ high",
+    "perf-issue": "gpt-6.3-astra @ xhigh",
+    "refactoring": "gpt-6.3-astra @ xhigh",
+    "architect runners": "gpt-6.3-astra @ xhigh"
+  },
+  "panelSizes": {
+    "interrogate reviewers": 2,
+    "architect runners": 2,
+    "arena runners": 2,
+    "arena cross-judge pool": 1
+  }
+}

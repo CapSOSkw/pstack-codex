@@ -1,19 +1,17 @@
 # Upstream
 
-This Codex port tracks Lauren Tan's MIT-licensed `pstack` plugin from the official
+This fork is based on [ScriptedAlchemy’s Codex port](https://github.com/ScriptedAlchemy/pstack-codex) of Lauren Tan's MIT-licensed `pstack` plugin from the official
 [`cursor/plugins`](https://github.com/cursor/plugins/tree/main/pstack) repository.
 
-- Upstream version: `0.15.29`
-- Upstream commit: `190d28736eff128ec94f502a22c7fe0c4b56cd37`
+- Upstream version: `0.15.36`
+- Upstream commit: `236e5481d05cbadc315b374a5de54971858c27bb`
 - Upstream subtree: `pstack/`
 - Port target: Codex skills, subagent collaboration tools, local session records,
   Codex goals/automations, and Codex-native browser/computer-use verification.
 
 The engineering workflows, playbooks, principles, helper scripts, docs, and Benny
 automation reference pack are retained. Cursor-only tool names and filesystem
-locations are adapted against `CODEX.md`. The old bulk replacement script refuses
-to run: it cannot preserve semantic adaptations. Use the native repository's
-upstream audit script, review each upstream change, and rerun validation and tests.
+locations are adapted against `CODEX.md`. The source snapshot is fixed. See [the fork’s source record](https://github.com/CapSOSkw/pstack-codex/blob/main/UPSTREAM.json).
 
 Upstream does not bundle an MCP server or lifecycle hook. The `why` and related
 workflows dynamically use whichever MCP/app tools are available in the active

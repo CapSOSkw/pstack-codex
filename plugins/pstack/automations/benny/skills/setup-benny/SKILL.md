@@ -30,7 +30,7 @@ Merge the entire source pack into the destination:
 
 If this file is already being read from the target destination, treat the copy as complete and run the same verification before continuing.
 
-Verify that a Codex marketplace exposes pstack and that `codex plugin list` reports it installed and enabled. Install it with `codex plugin add pstack@<marketplace-name>` when needed. Do not hand-edit Codex plugin state in `.codex/config.toml`.
+Check `codex plugin list` for the installed and enabled `pstack@capsoskw-pstack` plugin. For an authorized installation, register the marketplace with `codex plugin marketplace add CapSOSkw/pstack-codex` if missing, then run `codex plugin add pstack@capsoskw-pstack`. Do not hand-edit Codex plugin state in `.codex/config.toml`.
 
 Verify in a fresh session rooted in the target repository; ask the user to open one if needed. Verify that these shared pstack skills resolve:
 

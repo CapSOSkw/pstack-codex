@@ -14,7 +14,7 @@ $architect design the import pipeline before writing any code. i care most about
 
 [`$architect`](../../skills/architect/SKILL.md) grounds itself first, running `$how` over the code the design touches and `$why` when it moves ownership or layers. Then it runs `$arena` to produce competing design sketches, with the caller's usage written first in each, followed by types, signatures, and a module map.
 
-By default it proceeds straight from the synthesized design into implementation. If you want to see the design first, say so:
+A design request ends with a recommendation. For implementation work, you can ask for an intermediate checkpoint.
 
 ```text
 $architect with checkpoint. stop and show me before implementing.

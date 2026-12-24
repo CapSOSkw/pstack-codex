@@ -1,18 +1,21 @@
 ### Multi-phase or multi-PR plan
 
-**You own the plan, not the code. The plan is a checklist an owner runs box by box and the operator audits from the evidence.** The plan is the deliverable. Do not implement.
+**Deliver a plan only.** Keep the work within the requested scope. A plan does not authorize prototypes, branches, scheduling, publication or implementation. If the request is read-only, return the plan in chat.
 
-1. When the change is one or two files with an obvious approach, skip the plan. Say so and stop.
-2. Settle open questions by prototype before you write. Run `playbooks/prototype.md` for each. Keep the branch, the SHA, and the screenshots for Appendix A. Ask the operator only about a product or preference call that no run can settle. Give options (the **never-block-on-the-human** principle skill).
-3. Explore in subagents with `task prompt: read and follow the poteto-agent instructions bundled with this plugin` and an explicit model per the Subagents section (the **guard-the-context-window** principle skill). Pick reasoning effort for the job under the Subagents section, using only the active tool’s supported values. Each returns file pointers, conventions, test commands, and entry points. No inlined dumps.
-4. Copy the skeleton below into the plan file and fill every placeholder. Unless the operator names a path, write the file under `<repo>/.codex/pstack-runs/<run-name>/docs/`. Keep every heading and every sub-block in the order shown. One section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Name the execution playbook in **How to read this**. Pick `playbooks/autopilot-full.md` when the run may merge. Pick `playbooks/autopilot-stack.md` when the operator lands the PRs. A standing program takes `playbooks/orchestrate.md`.
+1. For a small change with an obvious approach, give a short plan and verification level in chat. For a local plan without PRs, list stages, dependencies and verification in the response or requested file. Reserve the PR checklist and checker below for multi-PR work.
+2. Use existing evidence first. Run `playbooks/prototype.md` only for unresolved technical choices within the authorized scope. Mark remaining unknowns in Appendix A. For prototypes actually run, include the revision and available evidence there. Ask the operator only about a product or preference call that no run can settle. Give options (the **never-block-on-the-human** principle skill).
+3. Explore locally unless authorized parallel investigation will help. Resolve roles under CODEX.md. Ask each worker for only the relevant files, conventions, test commands and entry points.
+4. For multi-PR plans use the skeleton below. Fill every placeholder. When saving a plan is in scope and the operator has not named a path, use `<repo>/.codex/pstack-runs/<run-name>/docs/`. Keep every heading and every sub-block in the order shown. One section per PR. One PR is one change with its own evidence (the **sequence-verifiable-units** principle skill). Name the execution playbook in **How to read this**. Pick `playbooks/autopilot-full.md` when the run may merge. Pick `playbooks/autopilot-stack.md` when the operator lands the PRs. A standing program takes `playbooks/orchestrate.md`.
 5. Write under `$technical-writing` in full, then `$unslop`. The body is one Diátaxis mode, how-to. Appendices hold explanation and reference. Each heading states the task or the finding. No long dashes. No mid-sentence colons.
-6. Run `node <plugin-root>/skills/poteto-mode/scripts/check-plan.mjs <plan.md>` and fix every line it prints (the **encode-lessons-in-structure** principle skill).
-7. Hand back. Post the plan path and the script's output, then stop. Execution starts on the operator's explicit go, under the execution playbook the plan names.
+6. For a saved multi-PR plan run `node <plugin-root>/skills/poteto-mode/scripts/check-plan.mjs <plan.md>` and fix every line it prints (the **encode-lessons-in-structure** principle skill).
+7. Hand back the plan and, when saved, the path and checker output. Stop. Execution starts on the operator's explicit go, under the execution playbook the plan names.
 
-**Verification.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked (the **prove-it-works** principle skill). That sentence is the verification rule. Every verification block opens with it. The live block is mandatory. Ten lanes on `gpt-6-luna` at the PR head drive the real surface through its control skill, per the **swarm** skill. Each lane is one box with a concrete scenario, the screenshot it saves, and its pass predicate. One lane is the **Regression lane against trunk.** It runs the same load-bearing scenario on trunk and head. If trunk does not have the feature, the lane records that fact and gates the behavior the diff adds plus the end state the user waits for instead of inventing a trunk result. The perf gate is dual-sided. Trunk and head must both produce the named metric. If trunk lacks the feature, also isolate the work the diff adds and set an absolute budget for that work plus the end-to-end state the user waits for. Do not claim a ratio between unlike scenarios. The perf block names the metric, the interleaved probe, the trunk baseline measured first, and the rule with the number that fails. A PR that changes an interaction is review-gated. The operator reviews it in chat with screenshots and a video before merge. A PR that changes no interaction writes `**Review gate.** None. <PR id> is not review-gated.` and no boxes under it.
+**Verification.** Apply [verification by risk](../../../docs/verification.md) per PR. Preserve the headings. The skeleton shows L4, the strict option. Keep the checker's fixed labels in English and write the explanations in the operator's language. Replace its verification blocks as follows.
 
-The model shown in the skeleton is the default, not a pin. Replace it with the resolved `swarm workers` configuration from CODEX.md, including the effort in the owner brief. For `auto` or `inherit-parent`, name that choice in the plan and omit spawn overrides.
+- Start **Verify, unit.** with `L0.` through `L4.` and a reason. Include at least one static or unit check. Keep one `Independent review.` box at L3 and two with different focuses at L4. These checks are separate from operator review.
+- For L0 or L1 with no live check, use `**Verify, live.** N/A. <reason>` with no boxes. For L0 to L3 with live checks, use `**Verify, live.** At the PR head.` and number boxes consecutively from `Lane 1.` with a scenario, `Save` path and `Pass when` predicate. Include at least one live lane at L2 and two at L3. At L4 retain all ten lanes, the regression against trunk and at least two distinct named environments. Use the resolved `swarm workers` choice in place of `inherit-parent` when configured and allowed. Omit both overrides for inheritance.
+- Keep **Verify, perf.** with all four boxes at L4 and for any performance impact or claim. Otherwise write `**Verify, perf.** N/A. <reason>` with no boxes.
+- Keep the operator review gate for interaction changes. Otherwise use `**Review gate.** None. <reason>` with no boxes. Adapt the shared boot and merge steps to the checks and authorizations that apply. Leave required checks open when blocked.
 
 **Control skill.** Pick it by surface. Browser, Electron, and web UIs use the available Codex browser or computer-use skill. CLIs and TUIs use terminal tools or a project verification skill. Native mobile uses whatever simulator-driving skill the repo has. A PR that touches two surfaces gets lanes on both. A surface with no control skill is a risk in Appendix C, and its live block still names how each lane drives it.
 
@@ -27,7 +30,7 @@ One box is one unit of work. Every box names the evidence that checks it. A nest
 
 The program runs `<plugin-root>/skills/poteto-mode/playbooks/<execution playbook>.md`. <Who merges, and which PR ids are the operator's items that stop at merge-ready.>
 
-Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
+Verify each PR at its declared level. Record the final version, environment, verifier, command or steps, expected and observed result and evidence for every check. Mark failed, blocked and untested checks separately. Only a passing result closes a required check.
 
 ## Program checklist
 
@@ -35,19 +38,19 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 - [ ] State the protocol and this plan to the operator, then stop. Start execution only on the operator's explicit go.
 - [ ] On the operator's go, save the durable program objective with this exact text. Create a Codex goal only if the operator explicitly requests one. "<The plan path, the PR ids in order, the verification rule, who merges, and the done condition.>"
-- [ ] Read the workflow files from the installed pstack plugin at program start. Re-read them at every tick. Resolve the project control skill from the current trunk separately.
+- [ ] Read the workflow files from the installed pstack plugin at program start. Re-read affected instructions if they change or context is lost. Resolve the project control skill from the current trunk separately.
   - [ ] `<plugin-root>/skills/poteto-mode/playbooks/<execution playbook>.md`
   - [ ] `<plugin-root>/skills/swarm/SKILL.md`
   - [ ] `git show origin/main:<control skill path>`
   - [ ] `<plugin-root>/skills/poteto-mode/playbooks/opening-a-pr.md`
   - [ ] `<plugin-root>/skills/<each other leaf skill the program uses>`
-- [ ] Arm the hourly audit tick. In a local session, a Codex heartbeat automation. Where scheduling is unavailable, save a resume capsule and report that no future wake is armed. Never leave the cadence to memory.
-- [ ] Use this tick prompt, verbatim. "Re-read the installed execution playbook and the durable program objective (and the Codex goal when explicitly requested). Audit the operation against both and fix drift in this tick. Probe every active lane and judge progress by side effects only. Stand down a stuck lane and dispatch its replacement now. Then post a status message to the operator only for tracked changes not already reported, such as a PR opened, a new code-ready head, a round or verdict, a merge, a stuck agent and the action taken, a blocker added or cleared, or a decision the operator must make. Name those changes only. Do not repeat the queue table, merged list, or unchanged blockers. Stay quiet if nothing changed. Log the tick and what it reported, or none, in the decision trail."
+- [ ] Record whether the operator requested an hourly audit tick. Schedule a Codex heartbeat only if requested and supported. Otherwise record that no future wake is armed and skip the tick prompt. Never leave the cadence to memory.
+- [ ] For an authorized tick, use this prompt. "Re-read the installed execution playbook and the durable program objective (and the Codex goal when explicitly requested). Audit the operation against both and fix drift in this tick. Probe every active lane and judge progress by side effects only. Confirm a stuck writer has stopped and released its checkout and devices before reassigning those resources. Then post a status message to the operator only for tracked changes not already reported, such as a PR opened, a new code-ready head, a round or verdict, a merge, a stuck agent and the action taken, a blocker added or cleared, or a decision the operator must make. Name those changes only. Do not repeat the queue table, merged list, or unchanged blockers. Stay quiet if nothing changed. Log the tick and what it reported, or none, in the decision trail."
 - [ ] On the operator's hold or stand-down, send every owner a zero-writes order at once.
 
 ### Spawn owners
 
-- [ ] Spawn one owner per PR with the full lifecycle the execution playbook names.
+- [ ] Assign one owner per PR within the allowed scope and available capacity. Keep an independent verifier for each PR before merge.
 - [ ] Follow this dependency graph. Start dependent work only after its parent merges, or base it on the parent branch when the execution playbook stacks.
   - [ ] <PR id> and <PR id> are independent and first. Both branch from `main`.
   - [ ] <PR id> after <PR id>.
@@ -56,27 +59,29 @@ Tests alone are not sufficient verification. A PR is verified only when its unit
 
 ### PR mechanics, for every PR
 
+Keep only the operations covered by the request under CODEX.md. Without publication scope, run local checks, report the evidence and leave remote actions out of the checklist.
+
 - [ ] Resolve the forge once. Default to `gh`; if `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Record any fallback to `gh`. Never require `gt`.
-- [ ] Open the PR ready, never draft, per **Opening a PR**. Use a built-in PR tool for operations it supports, otherwise use `origin pr create --status open --base <base-branch>` or `gh pr create --base <base-branch>` according to the resolved forge. A stack child targets its parent branch.
+- [ ] Unless the operator requested a draft, open the PR ready per **Opening a PR**. For ready PRs, use a built-in PR tool for operations it supports, otherwise use `origin pr create --status open --base <base-branch>` or `gh pr create --base <base-branch>` according to the resolved forge. A stack child targets its parent branch.
 - [ ] Run the repo's lint and typecheck once before the PR-facing push. Push with hooks on.
-- [ ] Run `a focused diff-cleanup pass` before each commit and `$no-comments` before review.
+- [ ] Run a focused diff cleanup before each commit and `$no-comments` before review.
 - [ ] Triage every Bugbot and security-reviewer comment per `../references/bugbot-triage.md`.
 - [ ] Rebase onto current trunk before the code-ready report and babysit. Keep that merge base in fix rounds. Rebase again only at merge prep, on a `git merge-tree` conflict with trunk, or on a CI failure that comes from a change on trunk.
 
 ### Verdict and merge, for every PR
 
-- [ ] A full swarm runs once, at the code-ready head. Another full swarm runs only for new behavior, a redesign, or a large new diff. A rebase, a merge-conflict resolution, or a minor fix gets a single verifier at the new head. Run each full swarm per `<plugin-root>/skills/swarm/SKILL.md`. One gates lane. The ten live lanes from the PR's **Verify, live** block. The perf lane from its **Verify, perf** block. Two or more audit lanes, each with its own focus, that read the diff and the receipts and distrust the PR body. The root audits the receipts in the merge-ready report before the verdict.
-- [ ] Clean only when every lane is `PASS`. Findings go back to the owner, including a defect that a lane filed as a note. A new head gets a fresh verdict, except for results that stay valid under the patch-id rule in `playbooks/shipping.md`.
-- [ ] <The merge or append rule from the execution playbook, with the patch-id rule from `playbooks/shipping.md`.>
+- [ ] Verify the declared checks at the code-ready head. Run the planned lanes under `<plugin-root>/skills/swarm/SKILL.md` only where delegation is appropriate and allowed. The root audits actual evidence before issuing the verdict.
+- [ ] Reassess scope after every change. Repeat affected checks on the final version. Retain earlier evidence only under `playbooks/shipping.md` with documented equivalence. Require passing results for all applicable checks and green CI on the final PR head.
+- [ ] <The merge or append rule from the execution playbook, subject to authorization.>
 
 ### Boot recipe, for every live lane
 
-Each live lane runs at the PR head in its own worktree when it writes. Run the ten lanes in capacity-bounded waves, and serialize shared browser or simulator state; Codex does not provision a VM per lane. Drive through the applicable Codex browser, computer-use, terminal, or project verification skill.
+Run the planned scenarios in capacity-bounded waves. Isolate writers in separate worktrees and serialize shared devices, browser profiles and simulators. For PRs without live checks, record the reason and skip this section.
 
-- [ ] `git fetch origin <head-branch> && git checkout <head SHA>`.
+- [ ] In an isolated worktree, confirm the tested revision matches `<head SHA>`.
 - [ ] <Start the backend and the surface. Wait for ready.>
-- [ ] <Deliver input only through the control skill's commands. Name the read-only diagnostics.>
-- [ ] Save every screenshot to `/tmp/swarm-<pr-id>/worker-<n>/<slug>.png` and return the paths with the report.
+- [ ] <Deliver input through the control skill. Name the read-only diagnostics.>
+- [ ] Save each lane's screenshot or log under a unique run and revision path and return the paths with the report.
 
 ## <Task as a verb phrase> (<PR id>)
 
@@ -96,14 +101,16 @@ Each live lane runs at the PR head in its own worktree when it writes. Run the t
 
 - [ ] <One observable result, with the exact log line or screen state.>
 
-**Verify, unit.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
+**Verify, unit.** L4. <Why this change requires strict verification.>
 
 - [ ] <Test file and the case it gains.> Run `<command>`.
+- [ ] Independent review. Check the final diff and regression coverage.
+- [ ] Independent review. Audit live and performance evidence against the tested build.
 
-**Verify, live.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked. Ten lanes on `gpt-6-luna` at the PR head, per the boot recipe.
+**Verify, live.** Ten lanes on `inherit-parent` at the PR head, per the boot recipe.
 
-- [ ] Lane 1. Regression lane against trunk. Run <the same load-bearing scenario> at trunk and head. If trunk lacks the feature, record that and gate <the behavior the diff adds plus the end state the user waits for>. Save `<slug>.png`. Pass when <predicate>.
-- [ ] Lane 2. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
+- [ ] Lane 1. Regression lane against trunk. Environment `<first environment>`. Run <the same load-bearing scenario> at trunk and head. If trunk lacks the feature, record that and gate <the behavior the diff adds plus the end state the user waits for>. Save `<slug>.png`. Pass when <predicate>.
+- [ ] Lane 2. Environment `<second environment>`. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
 - [ ] Lane 3. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
 - [ ] Lane 4. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
 - [ ] Lane 5. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
@@ -113,7 +120,7 @@ Each live lane runs at the PR head in its own worktree when it writes. Run the t
 - [ ] Lane 9. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
 - [ ] Lane 10. <Scenario.> Save `<slug>.png`. Pass when <predicate>.
 
-**Verify, perf.** Tests alone are not sufficient verification. A PR is verified only when its unit, live, and perf boxes are all checked.
+**Verify, perf.** Required.
 
 - [ ] Metric. <What is measured at both trunk and head. If trunk lacks the feature, also name the diff-added work and the end-to-end state the user waits for.>
 - [ ] Probe. <The command or procedure, run at trunk and at the head, interleaved. Both sides must produce the metric.>
@@ -130,12 +137,12 @@ Each live lane runs at the PR head in its own worktree when it writes. Run the t
 
 - [ ] Root's clean verdict at the exact head SHA.
 - [ ] Bugbot triage done.
-- [ ] Rebased onto current trunk after the verdict, patch-id unchanged.
+- [ ] Confirm the verdict and green CI cover the final head and base after any rebase.
 - [ ] <The owner squash-merges its own PR, or the root appends it to the base-branch stack and the operator lands it bottom-up.>
 
 ## Close the program
 
-- [ ] Every box above is checked with its evidence.
+- [ ] Confirm evidence for every applicable box. Report and leave open any unmet requirements.
 - [ ] Reply to the operator with the report the execution playbook names.
 
 ## Appendix A. Prototype evidence
@@ -155,4 +162,4 @@ Each live lane runs at the PR head in its own worktree when it writes. Run the t
 <Docs to read before editing. Which PRs get `<plugin-root>/skills/how/SKILL.md` and `<plugin-root>/skills/interrogate/SKILL.md`. The trail per `<plugin-root>/skills/show-me-your-work/SKILL.md`.>
 ````
 
-**Reply:** the plan path, the PR ids with their dependencies and the review-gated set, what the prototypes proved and what stays unproven, and the check script's output.
+**Reply** with the plan or its path, PR dependencies, levels and review gates. Report prototype evidence, remaining unknowns and any checker result.

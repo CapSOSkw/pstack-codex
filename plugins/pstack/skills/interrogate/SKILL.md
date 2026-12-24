@@ -15,18 +15,18 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line from `~/.codex/pstack-models.md` in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as a default subagent with writes forbidden in its prompt, resolving model and effort through `CODEX.md`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+Resolve `interrogate reviewers` through [CODEX.md](../../CODEX.md). Follow [Swarm Phase B](../swarm/SKILL.md#phase-b-fan-out) for capacity, ownership, dispatch evidence and fallback. Use fresh reviewers who did not author the change. Keep the author's conclusions and other reviews out of their briefs. If independent review cannot run, label any local inspection as self-review and leave the independent check open.
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+Pin the base and head, including a digest of in-scope local changes and untracked files. For a design use the exact document revision. Review a stable read-only snapshot. When authorized, the coordinator may prepare separate worktrees with the scoped patch. Check each input matches the intended version. Give each reviewer the scope, intent, version and this brief.
+
+> Look for violations of the intent. Leave project files unchanged. Use permitted, non-destructive checks on the real artifact. Put temporary reproductions only in authorized scratch space. For each defect give the location, exact command, actual output and expected behavior. Identify anything you could not test. No findings is a valid result.
 
 ## Verify
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
-
-Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
+Inspect each proposed check before rerunning it within the original permissions. Reproduce on the same input and environment. Keep only demonstrated failures that violate the intent. Merge duplicates across reviewers. Record blocked checks separately from disproved claims. If the artifact changes, recheck affected findings and coverage on the final version. Never transfer a pass to an unreviewed revision.
 
 ## Output
 
-- **Intent**: the restatement.
-- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
-- **Dropped**: for each adversary, the count of dropped findings and why.
+- Give the intent, reviewed version, executed checks and reviewer coverage. Distinguish independent workers from confirmed model diversity.
+- For each verified finding give severity, location, command, relevant output, impact and reporting reviewers. Say "no verified findings" when none survive.
+- Report dropped counts and reasons by reviewer, missing assignments and untested risks. An incomplete review cannot grant clearance.

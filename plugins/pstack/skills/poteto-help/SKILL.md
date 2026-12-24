@@ -12,7 +12,7 @@ Answer the user's question about pstack, hand them a prompt they can send, and l
 
 A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and retain any user instruction to apply it throughout this task in durable notes.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/ScriptedAlchemy/pstack-codex/blob/main/plugins/pstack/` followed by its path.
+This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/CapSOSkw/pstack-codex/blob/main/plugins/pstack/` followed by its path.
 
 ## Find out what they need
 
@@ -26,24 +26,21 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No `~/.codex/pstack-models.md` means `$setup-pstack` hasn't run for this user, so every role uses its default model.
+- Without a settings file in the Codex home, pstack uses the [built-in assignments](../../docs/model-defaults.json). Setup is optional.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `$create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `$create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `$maintain-formal-verification-skill` if the question touches that code.
 
-When the model rule is missing and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
-
-- Now: give them `$setup-pstack` to type, and answer their question too.
-- Later: answer their question, and add one line saying every role keeps its default model until they run `$setup-pstack`.
+For setup and cost questions use [model routing](../../docs/model-routing.md). Offer setup when the user wants different defaults.
 
 ## Get set up
 
-1. Install with `codex plugin marketplace add ScriptedAlchemy/pstack-codex`, then `codex plugin add pstack@pstack-codex`. Start a new Codex task.
-2. Run [`$setup-pstack`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes `~/.codex/pstack-models.md`. Delegated roles read that file. It then offers to generate an app verification skill and a formal verification skill when the project lacks them.
+1. Install with `codex plugin marketplace add CapSOSkw/pstack-codex`, then `codex plugin add pstack@capsoskw-pstack`. Start a new Codex task.
+2. Optionally run [`$setup-pstack`](../setup-pstack/SKILL.md) to preview the effective assignments and save requested role overrides in the Codex home.
 3. Start a real task with `$poteto-mode`, a goal, and a check that can pass or fail.
 
 Installing changes nothing until the user invokes a skill. Only `$setup-pstack` loads from the user's words. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
-If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `$setup-pstack` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the chat's model, which saves tokens when the chat runs on Auto or a cheaper model. A shorter panel list runs fewer subagents, one for each entry. Save `$poteto-mode` for work that needs rigor.
+For lower overhead, handle small tasks directly, or shorten a review panel where independent coverage allows. Inheritance alone does not guarantee a lower cost.
 
 This is the Codex port of pstack. Its runtime contract defines collaboration, worktrees, model overrides, heartbeat automations, and persistence. Installation does not register Cursor Custom Modes or provide Cursor built-ins.
 
@@ -65,6 +62,7 @@ The default answer is `$poteto-mode`, which runs most of the others when its ste
 | Know how code works now, or where new code should live | [`$how`](../how/SKILL.md) |
 | Know why code is shaped this way, or where a number came from | [`$why`](../why/SKILL.md) |
 | Understand a change or subsystem, explained plainly | [`$teach`](../teach/SKILL.md) |
+| Choose one next step and get a ready-to-send prompt | [`$next`](../next/SKILL.md) |
 | Catch up on their own recent work on a topic | [`$recall`](../recall/SKILL.md) |
 | Catch up on this chat and pending decisions | [`$ketchup`](../ketchup/SKILL.md) |
 | Catch up like `$ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`$ketchup-video`](../ketchup-video/SKILL.md) |
@@ -84,7 +82,7 @@ The default answer is `$poteto-mode`, which runs most of the others when its ste
 | Vet a performance number before reporting or acting on it | [`$benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [`$figure-it-out`](../figure-it-out/SKILL.md) |
 | Keep a decision log during a run, and review it afterward | [`$show-me-your-work`](../show-me-your-work/SKILL.md) |
-| Pick a model for each role and a reasoning budget | [`$setup-pstack`](../setup-pstack/SKILL.md) |
+| Check or change model and effort per role | [`$setup-pstack`](../setup-pstack/SKILL.md) |
 | Turn their own working habits into a personal mode skill | [`$automate-me`](../automate-me/SKILL.md) |
 | Turn what a finished task taught into skill edits | [`$reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`$correct`](../correct/SKILL.md) |
@@ -130,16 +128,22 @@ pstack has no separate planning skill. Use the host's available planning flow wh
 
 Principles are one-rule skills that `$poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `$principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
+## Check compatibility
+
+For a setup or discovery problem, check only the affected host. Identify the CLI version or desktop build when visible, the active Codex home, installed marketplace and plugin version. Compare enabled skills with the installed bundle. Inspect `codex plugin list --json` on CLI and use a new task’s skill picker in the desktop app when available. Check for duplicate pstack providers before suggesting a reinstall. Do not print unrelated plugin or account details.
+
+Distinguish discovery, actual invocation, delegation and optional services. Check the current tool list before proposing a panel, an override or a scheduled run. A listed model or an enabled plugin alone cannot prove execution. Do not launch jobs, change settings or touch another installation to answer a status question.
+
 ## Fix a run that went wrong
 
 | Symptom | Fix |
 |---|---|
 | The mode stopped applying after a few turns | Restate the task-long standing instruction and retain it in resume notes, or invoke `$poteto-mode` for the next task. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | Check `~/.codex/pstack-models.md` and the active host model schema before the next delegation. |
+| A new model choice had no effect | Check the active Codex home’s `pstack-models.md` and the active host model schema before the next delegation. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only `$setup-pstack` loads from the user's words. The others load when the user types them or when `$poteto-mode` runs them, and it doesn't run every skill. |
-| Parallel agents overwrote each other | Give each agent its own worktree, or run them run sequentially. Codex subagents share the host workspace. |
+| Parallel agents overwrote each other | Give each agent its own worktree, or run them sequentially. Codex subagents share the host workspace. |
 | An overnight run moved but finished nothing | A heartbeat or bounded monitor needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
@@ -152,7 +156,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 - [`$automate-team`](../automate-team/SKILL.md) discovers a repository's active core contributors and captures team conventions.
 - [`$reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
 - `$poteto-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
-- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
+- Report issues in the skill separately. Only edit or publish a fix within the requested scope.
 
 [Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
 

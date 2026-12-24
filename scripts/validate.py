@@ -21,7 +21,7 @@ marketplace = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text()
 check(manifest.get("name") == "pstack", "Plugin name must be pstack")
 check(re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", manifest.get("version", "")), "Invalid version")
 check("hooks" not in manifest, "hooks is not a supported manifest field; use default discovery")
-check(marketplace.get("name") == "pstack-codex", "Wrong marketplace name")
+check(marketplace.get("name") == "capsoskw-pstack", "Wrong marketplace name")
 entries = marketplace.get("plugins", [])
 check(len(entries) == 1, "Expected one plugin in marketplace")
 check(entries and entries[0].get("source") == {"source": "local", "path": "./plugins/pstack"}, "Wrong marketplace source")
@@ -43,7 +43,7 @@ skills = sorted((PLUGIN / "skills").glob("*/SKILL.md"))
 inventory = json.loads((ROOT / "upstream-inventory.json").read_text())
 source_skills = {item["path"].split("/")[1] for item in inventory
                  if re.fullmatch(r"skills/[^/]+/SKILL\.md", item["path"])}
-expected_skills = source_skills | {"automate-maintainer", "automate-team"}
+expected_skills = source_skills | {"automate-maintainer", "automate-team", "next"}
 check({skill.parent.name for skill in skills} == expected_skills,
       "Skill directories must match the reviewed upstream inventory and Codex additions")
 for skill in skills:

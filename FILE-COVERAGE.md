@@ -84,7 +84,7 @@ Every source file is checked; content adaptation is not a claim of tested runtim
 | `skills/poteto-mode/playbooks/eval.md` | `plugins/pstack/skills/poteto-mode/playbooks/eval.md` | adapted |
 | `skills/poteto-mode/playbooks/feature.md` | `plugins/pstack/skills/poteto-mode/playbooks/feature.md` | adapted |
 | `skills/poteto-mode/playbooks/hillclimb.md` | `plugins/pstack/skills/poteto-mode/playbooks/hillclimb.md` | adapted |
-| `skills/poteto-mode/playbooks/investigation.md` | `plugins/pstack/skills/poteto-mode/playbooks/investigation.md` | retained verbatim |
+| `skills/poteto-mode/playbooks/investigation.md` | `plugins/pstack/skills/poteto-mode/playbooks/investigation.md` | adapted |
 | `skills/poteto-mode/playbooks/multi-phase-plan.md` | `plugins/pstack/skills/poteto-mode/playbooks/multi-phase-plan.md` | adapted |
 | `skills/poteto-mode/playbooks/opening-a-pr.md` | `plugins/pstack/skills/poteto-mode/playbooks/opening-a-pr.md` | adapted |
 | `skills/poteto-mode/playbooks/orchestrate.md` | `plugins/pstack/skills/poteto-mode/playbooks/orchestrate.md` | adapted |
@@ -168,7 +168,7 @@ Every source file is checked; content adaptation is not a claim of tested runtim
 | `skills/statechart/scripts/frontends/verdict.ts` | `plugins/pstack/skills/statechart/scripts/frontends/verdict.ts` | retained verbatim |
 | `skills/statechart/scripts/frontends/view.ts` | `plugins/pstack/skills/statechart/scripts/frontends/view.ts` | retained verbatim |
 | `skills/statechart/scripts/ir.ts` | `plugins/pstack/skills/statechart/scripts/ir.ts` | retained verbatim |
-| `skills/statechart/scripts/package.json` | `plugins/pstack/skills/statechart/scripts/package.json` | retained verbatim |
+| `skills/statechart/scripts/package.json` | `plugins/pstack/skills/statechart/scripts/package.json` | adapted |
 | `skills/statechart/scripts/passes/annotate.ts` | `plugins/pstack/skills/statechart/scripts/passes/annotate.ts` | retained verbatim |
 | `skills/statechart/scripts/passes/label.ts` | `plugins/pstack/skills/statechart/scripts/passes/label.ts` | retained verbatim |
 | `skills/statechart/scripts/passes/lift.ts` | `plugins/pstack/skills/statechart/scripts/passes/lift.ts` | retained verbatim |

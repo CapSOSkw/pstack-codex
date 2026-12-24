@@ -1,0 +1,5 @@
+interface:
+  display_name: "next"
+  short_description: "Suggest one useful next prompt from project context"
+policy:
+  allow_implicit_invocation: false

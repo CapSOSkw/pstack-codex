@@ -2,11 +2,24 @@
 
 Read this file before using a pstack workflow. Resolve the plugin root from the absolute path of the loaded skill: `skills/<name>/SKILL.md` is two directories below it. Resolve bundled files relative to that root, never relative to the target repository. No plugin-root environment variable is supplied automatically.
 
+## Scope and completion
+
+Apply these rules to every skill, playbook and worker, including steps that say to publish, start a monitor or delegate. Host and repository instructions and the user's scope govern what may run. Use the user's language for explanations and questions. Keep identifiers, commands and evidence exact.
+
+- For a question, status check, review or plan, inspect and report. Leave files, Git state and external systems alone unless the requested deliverable requires a file or the user authorized that operation. A plan is not an implementation request.
+- For an implementation request, make the scoped local edits and run appropriate checks. Protect existing changes. By default finish with the diff in place and a verification summary. Leave the index and history alone.
+- Distinguish staging/committing, rewriting history, pushing, opening a PR, merging and releasing. Do only the steps covered by the request, including necessary prerequisites (e.g. publish the requested PR's branch). A commit request ends locally. A push does not authorize a PR. A PR does not authorize a merge. Require specific authorization for rewriting shared history, destructive cleanup, outbound messages and persistent automation.
+- Preserve explicit limits on tests, devices, data, tools, delegation and concurrency. A request to continue autonomously changes how long to work, not those limits. Stop on a pause request. Do not repeat a granted approval. Omit unrequested follow-on work without asking. If a needed operation is blocked, finish independent work and explain the remaining decision.
+
+## Verification
+
+For changes, use [verification levels and evidence](docs/verification.md). Choose by impact, independently of the model settings. Respect stricter user or project checks. Bind results to the tested revision and any dirty or untracked inputs. Recheck after a change. Keep failed, blocked and untested checks visible. Report time, tokens, model and concurrency only when observed. Never infer them from planned work.
+
 ## Delegation and models
 
-Read `~/.codex/pstack-models.md` before delegating. Each entry is `model @ effort`; split those into the host's separate model and reasoning fields. A missing role uses its skill default. `auto` and `inherit-parent` omit both overrides. Validate against the active host's tool schema. Unavailable model choices must be reported; use inheritance as the explicit fallback rather than fabricate a model.
+Work directly on straightforward questions and small bounded changes. Split larger work only for useful independent scopes, requested parallelism or required review. When delegation is unavailable or forbidden, do permitted steps locally and identify unmet independence requirements. A worker gets the parent's restrictions and a narrower task, never extra authority.
 
-Availability is specific to the execution tool: a model shown in a picker or another harness is not necessarily accepted by `spawn_agent`. Use only the model and effort values exposed by the tool that will run the child. Another harness requires an explicitly available delegation tool; changing a model string does not select that harness.
+Before delegating, resolve the named role via [model routing](docs/model-routing.md). Use the single [role table](docs/model-defaults.json) for missing settings. A specific assignment takes precedence over a generic dispatcher. Reuse the resolved settings until the instructions, configuration or exposed capabilities change. No model override without permission. For parallel work apply [Swarm phase B](skills/swarm/SKILL.md) to the entire task, including nested calls. Reserve capacity for active work, isolate writers and serialize access to the same device or simulator.
 
 Use the exposed collaboration tools to spawn, message, follow up, and wait. Spawns are asynchronous. Do not pass Cursor parameters such as environment, cloud_base_branch, readonly, or run_in_background. With a model override, use a fresh or bounded context fork if the host requires it. Pass an absolute instruction-file path and a bounded task. Panels larger than available capacity run in waves; preserve every requested panel entry. Use separate git worktrees for concurrent writers and pass each worker its exact working directory and branch. A Codex child does not automatically get a cloud VM or isolated checkout.
 
@@ -22,16 +35,16 @@ Read-only limits writes; it does not by itself prevent reading sensitive files.
 
 ## Continuing work
 
-For scheduled monitoring and follow-ups, use the supported Codex automation tool and its current schema. Use a heartbeat for the current task; create a standalone scheduled project task only when requested. Record the predicate, state-file paths, scope, and notification conditions. Stay quiet on unchanged state. Inspect existing automations before creating duplicates. Never emulate persistent wakeups with a detached sleeping shell.
+Only for authorized scheduled monitoring and follow-ups, use the supported Codex automation tool and its current schema. Use a heartbeat for the current task; create a standalone scheduled project task only when requested. Record the predicate, state-file paths, scope, and notification conditions. Stay quiet on unchanged state. Inspect existing automations before creating duplicates. Never emulate persistent wakeups with a detached sleeping shell.
 
 When creating a current-task heartbeat, supply `destination: "thread"` (or a
 verified target task id) if the host requires it. Confirm the create result and
 saved state. A paused create/view/delete test proves configuration handling, not
 timed execution; do not report a schedule as delivery-tested until it actually runs.
 
-During an active turn, use bounded tool waits and recheck the predicate. If scheduling is unavailable, report that limitation and save a resume capsule; do not claim a future wake is armed. Create a goal only when the user explicitly requests one. Otherwise retain the objective in the task's durable notes.
+During an active turn, use bounded tool waits and recheck the predicate. If scheduling is unavailable, report that limitation and save a resume capsule; do not claim a future wake is armed. Create a goal only when the user explicitly requests one. Otherwise retain the objective in the task context or authorized notes.
 
-Store orchestration state under a user-approved project location, default `<repo>/.codex/pstack-runs/<run-name>/`. Never assume an agent store appears in the system prompt. On restart, read the ledger, inspect current branch/PR state, and recreate workers; old agent ids are not durable worker handles.
+Store orchestration state under a user-approved project location, default `<repo>/.codex/pstack-runs/<run-name>/`. Never assume an agent store appears in the system prompt. On restart, follow [Session pickup](skills/poteto-mode/playbooks/session-pickup.md). Reconcile the ledger, current files, in-flight work and PR state before reassigning anything. An old worker ID alone proves neither activity nor completion.
 
 ## Mode and discovery
 

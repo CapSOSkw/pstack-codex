@@ -1,7 +1,7 @@
 {
-  "name": "pstack-codex",
+  "name": "capsoskw-pstack",
   "interface": {
-    "displayName": "Pstack Codex"
+    "displayName": "CapSOSkw · pstack for Codex"
   },
   "plugins": [
     {
