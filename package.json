@@ -1,0 +1,24 @@
+{
+  "name": "pstack-install",
+  "version": "0.15.51-capsoskw.2",
+  "private": true,
+  "description": "Install a shared pstack plugin for Codex and Antigravity CLI.",
+  "license": "MIT",
+  "repository": "github:CapSOSkw/pstack-codex",
+  "bin": {
+    "pstack-install": "bin/pstack-install.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "bin/",
+    "plugins/pstack/",
+    ".agents/plugins/marketplace.json",
+    "README.zh-CN.md",
+    "UPSTREAM.json"
+  ],
+  "scripts": {
+    "test": "node --test tests/installer.test.mjs tests/hosts.test.mjs tests/docs.test.mjs"
+  }
+}

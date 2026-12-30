@@ -1,5 +1,14 @@
 # Integration verification
 
+## Shared npx installer 0.15.51+capsoskw.2
+
+On Windows, Node 24.24.0 with npm 11.11.0, Codex CLI 0.180.0 and AGY 1.6.6 were tested in disposable profiles. Run `npm test` with `PSTACK_TEST_INSTALLER=1` and Python 3 available to include the native migration scenario. Without that setting, the tests run offline package and argument checks and skip the native install.
+
+- Both historical Codex checkouts (`c162d53` and `7f3b752`) migrated with a standalone AGY installation. The new plugin appeared once in the Codex catalog, and AGY's enabled entry resolved to that same runtime directory with 63 skills. Both personal model files and the original source directories survived.
+- The npm archive included the hidden manifests and all 739 plugin files. A local npx run covered preview, install, repeated update and uninstall. Tests also covered adding either client after initially installing only the other one, detecting unrelated AGY files and refusing a downgrade.
+- A test release with a renamed agent passed AGY package validation but failed the expected agent roster check after installation. The installer restored the previous marketplace, plugin and link. A subsequent valid update succeeded.
+- A Linux fixture in WSL exercised the Unix directory symlink with a simulated AGY CLI. This did not test native macOS or Linux client discovery. No real model requests or changes to the operator's installed plugins were made.
+
 ## 2026-12-30 — dual-host release 0.15.51+capsoskw.1
 
 The [source pin](UPSTREAM.json) resolves to the Git tree `defc4895e1ba72b7192d051a9560ee9d0c6ad363`. The inventory reconstructed the same tree. All 643 blobs passed, with the exact insertion described in [PARITY.md](PARITY.md) for 60 skill entrypoints. A second import left all 739 package files identical. A separate comparison against the upstream Git archive confirmed all 22 playbooks, the worker brief and helpers. The negative test rejects changes to the dispatcher, Eval, worker brief and an extra stale playbook.

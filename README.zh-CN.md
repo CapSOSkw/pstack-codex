@@ -4,9 +4,33 @@
 
 同一个插件支持 Codex 与 Antigravity CLI（`agy`）。基于 [Lauren Tan 的 pstack 0.15.51](https://github.com/cursor/plugins/tree/af458a9b16b38f5777f6961c27cd628910380dfa/pstack)，保留全部 22 个工作流程、36 个上游工作命令和 24 个工程原则。另有 `next`、`automate-maintainer` 和 `automate-team`，合计 63 个技能。
 
-## 安装
+## 一条命令安装或升级
 
-在本仓库根目录运行对应平台的命令。已有插件请先核对来源，避免在同一平台启用两份同名插件。安装后新建会话。
+需要 Node.js 20 以上版本、自带的 npm 和 npx、Git，以及至少一个在 PATH 中可用的客户端（`codex` 或 `agy`）。在 Windows、macOS 或 Linux 终端运行下面的命令，无需提前克隆仓库。
+
+```sh
+npx github:CapSOSkw/pstack-codex
+```
+
+首次安装和覆盖旧版用同一条命令。若两个客户端都在 PATH 中，安装器会同时配置两端。只装了一个客户端也能用，以后装好另一个再运行一次即可。安装完成后新开会话。Windows 原生双客户端已实测，macOS 尚未实机验证。
+
+| 操作 | 命令 |
+|---|---|
+| 预览来源、旧版和目标路径 | `npx github:CapSOSkw/pstack-codex --dry-run` |
+| 从 GitHub 更新 | `npx github:CapSOSkw/pstack-codex update` |
+| 检查安装 | `npx github:CapSOSkw/pstack-codex status` |
+| 卸载由 npx 管理的版本 | `npx github:CapSOSkw/pstack-codex uninstall` |
+
+### 已经安装过旧版
+
+- 安装器识别本仓库的 `pstack@capsoskw-pstack`、ScriptedAlchemy 的 `pstack@pstack-codex` 和本仓库的 AGY 独立安装。无需手动卸载。它先备份旧插件，验证新安装，再移除旧 Codex 插件注册。旧市场来源、原仓库、自定义代理和个人模型配置保留。个人修改过的插件文件可从备份找回，不会自动合并。
+- 旧版备份保存在 `~/.pstack/backups/`。安装器遇到无法识别的同名插件、已禁用插件或较新版本时停止。安装命令报错时尝试回退并输出恢复目录。卸载不会自动恢复旧版。请在原来的用户配置和 `CODEX_HOME` 下更新或卸载。
+- `~/.pstack/npx/` 保存本地市场来源。Codex 使用 `pstack@pstack-npx` 的原生缓存。AGY 通过 Windows 目录联接或 Unix 符号链接共用这份运行文件。只有 AGY 时链接直接指向本地市场里的插件。请通过上面的命令统一更新和卸载，避免单独删除 Codex 缓存导致 AGY 链接失效。
+- 安装器直接从 GitHub 运行，不依赖 npm 公共包名。要锁定审核过的版本，可以在仓库名后加 `#<提交号>`。本地开发可运行 `node bin/pstack-install.mjs --dry-run` 检查当前工作副本。
+
+## 可选的单平台原生安装
+
+如果只想独立管理一个平台，在本仓库根目录运行对应命令。已使用 npx 的用户请勿重复安装。
 
 ### Codex
 

@@ -28,4 +28,6 @@ python tests/parity_test.py
 python scripts/test-hosts.py
 ```
 
+Keep the installer version in `package.json` in sync with the plugin version, replacing the build separator `+` with `-` for npm. Run `npm test` to check the complete packed file list, and set `PSTACK_TEST_INSTALLER=1` with both CLIs on PATH to run the migration, rollback and uninstall scenario in a disposable profile.
+
 Run the [helper suites](INTEGRATION-TESTS.md) in a disposable copy. Keep dependencies outside the release directory. Compare the resulting inventory tree with `git -C ../cursor-plugins rev-parse "${new}:pstack"`. A new upstream revision is compatible only after its platform mappings and checks have been reviewed.
