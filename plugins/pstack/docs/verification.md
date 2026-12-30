@@ -1,4 +1,6 @@
-# Verification by risk
+# Optional legacy verification policy
+
+Historical reference for plans that explicitly require these levels. Current poteto-mode follows the verification steps in each upstream playbook.
 
 Pick the highest applicable level for each change. Classify by user impact and failure modes. Keep the level independent of agent slots and model budget. Raise the level when the scope grows, evidence conflicts, or the operator requires stricter checks. Keep project rules and explicit acceptance criteria even if the level would allow less. If the operator limits a check, respect the limit and report what remains unverified. A verification level grants no permission to act.
 

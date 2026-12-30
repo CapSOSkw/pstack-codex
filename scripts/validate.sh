@@ -2,7 +2,7 @@
 set -euo pipefail
 repo_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 validator_python=''
-for candidate in "${PSTACK_PYTHON:-python3}" python3.13 python3.12 python3.11; do
+for candidate in "${PSTACK_PYTHON:-python3}" python3.13 python3.12 python3.11 python; do
   if command -v "$candidate" >/dev/null && "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
     validator_python=$candidate
     break
@@ -14,3 +14,6 @@ if [[ -z "$validator_python" ]]; then
 fi
 "$validator_python" "$repo_root/scripts/validate.py"
 "$validator_python" "$repo_root/scripts/parity.py"
+if [[ "${1:-}" == --test ]]; then
+  "$validator_python" -B "$repo_root/tests/parity_test.py"
+fi

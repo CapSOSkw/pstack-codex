@@ -1,9 +1,10 @@
 ---
 name: principle-guard-the-context-window
 description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+disable-model-invocation: true
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
+Before executing, read [the host adapter](../../RUNTIME.md) once per session. Apply its tool, model, permission and path mappings throughout this workflow.
 
 # Guard the Context Window
 

@@ -1,9 +1,10 @@
 ---
 name: principle-migrate-callers-then-delete-legacy-apis
 description: "Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
+disable-model-invocation: true
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
+Before executing, read [the host adapter](../../RUNTIME.md) once per session. Apply its tool, model, permission and path mappings throughout this workflow.
 
 # Migrate Callers Then Delete Legacy APIs
 

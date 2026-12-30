@@ -1,9 +1,10 @@
 ---
 name: principle-redesign-from-first-principles
 description: "Apply when integrating a new requirement into an existing design."
+disable-model-invocation: true
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
+Before executing, read [the host adapter](../../RUNTIME.md) once per session. Apply its tool, model, permission and path mappings throughout this workflow.
 
 # Redesign From First Principles
 

@@ -1,24 +1,23 @@
-# Model routing for Codex
+# Mapping upstream roles to the active host
 
-Use one [role table](model-defaults.json) for all delegated work. The parent keeps its model and reasoning effort. The table grants no permission to delegate or override a host setting.
+Keep the parent session unchanged. Use [the table](model-defaults.json) for the active host, the role lines in its own settings file and the adjustment rules of [poteto-mode](../skills/poteto-mode/SKILL.md). Explicit task constraints take priority. The two hosts have independent settings. Never copy a Cursor model ID into an unsupported host field.
 
-## Pick the role by the work
+The fallback Codex panel uses Sol and Astra. The AGY panel uses Gemini Carbon, Hydrogen and Neon. Different effort levels and different models from one vendor still count as one vendor. The judge pool is ordered by preference and subject to the upstream eligibility check.
 
-- Code exploration uses `how explorer` and historical investigation uses `why investigators`. Both use `gpt-6.2-sol @ high`. Explaining the code or synthesizing the record is a separate task.
-- Performance optimization uses `perf-issue`, including performance experiments in Hillclimb. Code restructuring uses `refactoring`. Architectural design uses `architect runners`, including candidates run through Arena. These three use `gpt-6.3-astra @ xhigh`.
-- All other work uses `gpt-6.3-astra @ high`. This includes `feature`, `bug-fix`, non-performance `hillclimb`, ordinary `swarm workers`, explanations, synthesis, judgment, review, verification and unspecified roles. Complexity alone never raises effort.
-- Pick the role for each unit, even when a generic dispatcher launches it. A code explorer investigating a performance issue still uses the exploration role. A worker implementing the optimization uses the performance role.
+## Setup and dispatch
 
-When a panel is needed, use the table's count unless the task or an explicit panel list specifies otherwise. Run each seat with its role assignment. Workers on the same model can review independently but do not provide model diversity. For `arena cross-judge pool`, try at most one judge demonstrably from a different family than the parent. If no eligible judge exists, skip it and report the gap. Never change models just to fill a seat.
+1. For [setup-pstack](../skills/setup-pstack/SKILL.md) perform upstream detection, budget selection and confirmation. Use available Codex collaboration models or AGY's `agy models` and its live worker schema. The table gives initial targets, not a guarantee of access. Keep the upstream panel sizes, ordered assignments, user overrides, inheritance aliases and effort ladder. For AGY select the detected full Gemini ID for the chosen level. Retain a supported upstream vendor seat when available. Only claim cross-vendor review with actual distinct vendors. If no eligible Arena judge exists, follow the skip rule.
+2. Preview the active file using the helper below. The large budget keeps the targets, medium lowers each by one level and small by two, with a floor of low. For a budget change pass the resulting explicit assignments as a roles patch. Preserve unrelated and previous user choices. Only offer supported pairs. A role takes `model @ effort` or `inherit-parent` / `auto`. Panels take ordered comma-separated entries. The cross-judge pool is a preference list for one judge. Legacy combined `feature, refactoring` pins are split on edit. Unknown lines stay untouched. Budget comments alone never change an assignment.
+3. Resolve the active role at dispatch. Use the workflow's per-task tuning when permitted. If the host rejects a requested override, confirm whether a worker started before attempting any authorized fallback. Respect exact requirements. Report unavailable capabilities, inherited settings, unmet independence and missing evidence. Never assume a worker used a model based on a CLI listing alone.
 
-## Optional role overrides
+## Configuration helper
 
-Read `pstack-models.md` in `CODEX_HOME` (default `~/.codex`) as data. Setup is optional. Resolve an explicit task choice first, then a saved pin, then the role table. Reuse the result until instructions, settings or host capabilities change. Old profile and budget comments have no effect.
+Run from the installed plugin root with Node.js. Pass the active host explicitly. The path is `$CODEX_HOME/pstack-models.md` (default `~/.codex/pstack-models.md`) or `~/.gemini/config/pstack-models.md`. No Cursor settings file or global instructions are changed.
 
-Split each line at the first colon. A trailing comment begins with whitespace and `#`. A role takes one `model @ effort` value. Panels take ordered comma-separated values. The cross-judge pool is an ordered preference list for one judge. The aliases `auto` and `inherit-parent` omit both overrides. The old `feature, refactoring` pin covers both roles until split. When editing either role, preserve the other assignment. Report conflicting or malformed pins without overwriting them.
+```sh
+echo '{}' | node skills/setup-pstack/scripts/configure.mjs --host codex
+echo '{}' | node skills/setup-pstack/scripts/configure.mjs --host agy
+echo '{"roles":{"feature":"inherit-parent","bug-fix":null}}' | node skills/setup-pstack/scripts/configure.mjs --host agy
+```
 
-## Check the active host
-
-1. Check the execution tool's model list, allowed efforts and permissions. A picker entry alone cannot prove support. Pass the exact ID and effort in separate fields. Follow [CODEX.md](../CODEX.md) for context forks.
-2. Without permission, a usable model list or the requested pair, report the limitation. For a preference, inherit both fields if allowed. If the user requires an exact assignment, keep it blocked. Never silently lower the effort, substitute a model or rewrite saved settings.
-3. On rejection, verify no worker started before a permitted fallback. Wait on capacity limits and reconcile uncertain launches before retrying. Distinguish requested settings, accepted overrides and verified execution. Report unobservable details as unknown.
+An empty object previews. A null value restores the default. To save a confirmed preview, rerun the identical patch with `--apply <digest>` after the host option. Read back the file. Re-preview on a stale digest. Serialize changes. This is an atomic local replacement, not a lock. Do not bypass a failed format, symlink or stale-input check. On a host without Node, use the role table and inspect existing settings as data. Do not write a settings file without confirmation.

@@ -1,43 +1,52 @@
 #!/usr/bin/env python3
-"""Check every pinned upstream file has an explicitly mapped Codex counterpart."""
-import hashlib
+"""Compare installed sources byte-for-byte with the pinned pstack Git tree."""
 import json
-import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-PLUGIN = ROOT / "plugins/pstack"
-inventory = json.loads((ROOT / "upstream-inventory.json").read_text())
-replacements = {
-    ".cursor-plugin/plugin.json": PLUGIN / ".codex-plugin/plugin.json",
-    ".gitignore": ROOT / ".gitignore",
-    "plugin.json": PLUGIN / ".codex-plugin/plugin.json",
-    "docs/harness/claude-code.md": PLUGIN / "CODEX.md",
-}
-rows = []
-missing = []
-for item in inventory:
-    source = item["path"]
-    target = replacements.get(source, PLUGIN / source)
-    if not target.is_file():
-        missing.append(source)
-        status = "MISSING"
-    elif source in replacements:
-        status = "replaced (host integration)"
-    else:
-        data = target.read_bytes()
-        blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
-        status = "retained verbatim" if blob == item["blob"] else "adapted"
-    rows.append((source, str(target.relative_to(ROOT)), status))
-if "--report" in sys.argv:
-    print("# Upstream file coverage\n")
-    print("Pinned source: `" + json.loads((ROOT / "UPSTREAM.json").read_text())["commit"] + "`.\n")
-    print("Every source file is checked; content adaptation is not a claim of tested runtime equivalence.\n")
-    print("| Upstream pstack file | Codex repository file | Status |\n|---|---|---|")
-    for source, target, status in rows:
-        print(f"| `{source}` | `{target}` | {status} |")
-if missing:
-    print("Missing upstream counterparts: " + ", ".join(missing), file=sys.stderr)
-    sys.exit(1)
-if "--report" not in sys.argv:
-    print(f"Upstream file coverage passed: {len(rows)} files; no missing counterparts.")
+from upstream import (INVENTORY, PIN, PLUGIN, ROOT, blob, destination, is_entry,
+                      native_agent, transform, tree_hash)
+
+
+def verify(report=False):
+    rows = json.loads(INVENTORY.read_bytes())
+    pin = json.loads(PIN.read_bytes())
+    expected = {row["path"] for row in rows}
+    failures = []
+    if len(expected) != len(rows) or tree_hash(rows) != pin["tree"]:
+        failures.append("The inventory does not reconstruct the pinned Git tree.")
+    if report:
+        print(f"# Upstream file coverage\n\nSource commit `{pin['commit']}`, tree `{pin['tree']}`.\n")
+        print("Skill verification removes exactly one fixed adapter instruction after the YAML header.")
+        print("All remaining bytes must match. The playbooks and worker instructions have no adapter insertion.\n")
+        print("| Source | Installed or archived path | Check |\n|---|---|---|")
+    for row in rows:
+        path = row["path"]
+        target = destination(path)
+        try:
+            data = transform(path, target.read_bytes(), reverse=True)
+            if blob(data) != row["blob"]:
+                failures.append(f"Content drift: {path}")
+            if path == "agents/poteto-agent.md" and native_agent(data) != (PLUGIN / path).read_bytes():
+                failures.append("Native poteto-agent differs from its adapter")
+        except (OSError, ValueError) as err:
+            failures.append(f"{path}: {err}")
+        if report:
+            label = "remove adapter line" if is_entry(path) else "verbatim"
+            print(f"| `{path}` | `{target.relative_to(ROOT).as_posix()}` | {label} |")
+
+    # A stale playbook or helper can still be routed even when every expected file exists.
+    prefix = "skills/poteto-mode/"
+    actual = {file.relative_to(PLUGIN).as_posix() for file in (PLUGIN / prefix).rglob("*")
+              if file.is_file() and "node_modules" not in file.parts}
+    extra = actual - expected - {prefix + "agents/openai.yaml"}
+    if extra:
+        failures.append("Unexpected poteto-mode files: " + ", ".join(sorted(extra)))
+    if failures:
+        sys.exit("\n".join(failures))
+    if not report:
+        count = sum(p.startswith(prefix + "playbooks/") for p in expected)
+        print(f"Verified {len(rows)} upstream blobs, {count} exact playbooks and tree {pin['tree']}.")
+
+
+if __name__ == "__main__":
+    verify("--report" in sys.argv)

@@ -1,6 +1,7 @@
 {
   "repository": "https://github.com/cursor/plugins.git",
   "subdirectory": "pstack",
-  "commit": "236e5481d05cbadc315b374a5de54971858c27bb",
-  "version": "0.15.36"
+  "commit": "af458a9b16b38f5777f6961c27cd628910380dfa",
+  "version": "0.15.51",
+  "tree": "defc4895e1ba72b7192d051a9560ee9d0c6ad363"
 }

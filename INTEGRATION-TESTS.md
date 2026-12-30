@@ -1,7 +1,38 @@
 # Integration verification
 
-These results distinguish real host/service tests from local fixture coverage.
-They do not certify arbitrary production repositories or connected services.
+## 2026-12-30 — dual-host release 0.15.51+capsoskw.1
+
+The [source pin](UPSTREAM.json) resolves to the Git tree `defc4895e1ba72b7192d051a9560ee9d0c6ad363`. The inventory reconstructed the same tree. All 643 blobs passed, with the exact insertion described in [PARITY.md](PARITY.md) for 60 skill entrypoints. A second import left all 739 package files identical. A separate comparison against the upstream Git archive confirmed all 22 playbooks, the worker brief and helpers. The negative test rejects changes to the dispatcher, Eval, worker brief and an extra stale playbook.
+
+### Native Windows installations
+
+- Codex CLI 0.180.0 registered the local marketplace in a temporary profile and enabled the plugin. The app server's `skills/list` returned all 63 enabled pstack skills without loader errors, including `pstack:next`.
+- Antigravity CLI 1.5.30 passed strict validation without findings. A disposable installation reported 63 skills and both agents. `agy agent` listed `poteto-agent` and `comment-sicko`.
+- The installed files matched the package for both hosts. No signed-in model calls, real user configuration changes, scheduled wakes, live PR mutations, cross-vendor reviews or external service deliveries were part of these checks.
+
+Run `python scripts/test-hosts.py` with both CLIs on PATH and no dependencies in the plugin directory. This creates temporary profiles. `python scripts/test-hosts.py agy` and `python scripts/test-hosts.py codex` select one host.
+
+### Helper verification
+
+The POSIX suites ran in a disposable Ubuntu 24.04 WSL copy with Node 22.22.0 and Bun 1.3.5. The statechart suite also ran with Java 17 and checksum-verified TLC 1.7.4. These are the final counts per suite, with repeat runs excluded.
+
+| Suite | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Host configuration, docs, worktrees, bridge, ledger, logging and runtime fixtures | 23 | 0 | 2 optional live Codex checks |
+| Statechart including TLA+, rendering and Lean fixtures | 506 | 0 | 18 live Lean checks |
+| PR watcher | 54 | 0 | 0 |
+
+TypeScript checking, the parity mutation test and the documentation checker passed. The TLC tests include a comparison against 4,000 generated configurations. Live Lean requires a Lean 4.34.1 toolchain with `LEAN_SYSROOT` set.
+
+The full upstream test harness has POSIX dependencies. On native Windows the watcher's shell mock timed out, statechart fake Java launchers hit `spawn EFTYPE`, and a pipeline assertion compared a Windows backslash with a literal slash. The same upstream suites passed under WSL. These tests remain unchanged to preserve source parity.
+
+On native Windows, Node 22.22.0 ran `statechart.ts` on the bundled Counter spec with Temurin 17 and TLC 1.7.4. TLC reached four states and three steps. Both `chart.mmd` and `report.md` matched the upstream fixtures byte for byte. The temporary runtimes used for that check were separate from the machine's default Node 22.16.0. See the [statechart runtime requirements](plugins/pstack/skills/statechart/SKILL.md).
+
+### Reproduce
+
+In a disposable checkout, install Python 3.11+, Node 22.18–22.x or 23.6+, npm, Bun, Git, Bash, jq and ripgrep. Run `bun install --frozen-lockfile` in `plugins/pstack/skills/poteto-mode/scripts` and `plugins/pstack/skills/statechart/scripts`. Provide `TLA2TOOLS` and `JAVA` for live TLC. Run `bash scripts/test.sh` from the root. Render tests use npm to populate the test user's cache. The two opt-in live Codex tests have separate controls in `tests/runtime/runtime.test.mjs`.
+
+The results below are historical observations of earlier releases.
 
 ## Observed on 2026-10-23 (America/Los_Angeles)
 
@@ -60,36 +91,3 @@ Validated the source checkout at upstream 0.15.17 with `codex-cli 0.162.1`.
 
 No test contacted Grokbot. No production Slack message, tracker issue, PR merge,
 or persistent test server was created. The paused scheduler fixture was removed.
-
-## Repeatable tests
-
-Install Bun and Python 3.11+, install the helper dependencies with
-`bun install --frozen-lockfile` in `plugins/pstack/skills/poteto-mode/scripts`, then
-run `bash scripts/test.sh`. `PSTACK_PYTHON` can select a non-default Python.
-The combined suite passed 73 local/fixture checks. Two additional opt-in host
-checks (live persona/scoped instructions and native sandbox enforcement) passed
-separately. Tests under `tests/runtime` document the opt-in live Codex test; it consumes
-account usage and does not run as part of an ordinary fixture-only pass.
-
-Do not package `node_modules` into a plugin release or commit runtime state.
-The bridge and Benny ledger themselves use only Node built-ins.
-
-## Still gated on the target environment
-
-- **Slack/Linear end-to-end:** directory discovery found both integrations
-  available but unconnected. Connect them and select a harmless test channel and
-  tracker project before creating test messages/issues. Follow Benny's readiness
-  test, including duplicate/interrupt recovery and read-back after writes.
-- **Timed scheduler delivery:** a saved paused automation is not proof of a
-  wakeup. Test one harmless scheduled run on the intended host, inspect its
-  observed output, then remove the fixture. Verify the host can access the
-  required integrations unattended. CLI-only runs must not pretend desktop
-  scheduling tools are available.
-- **PR mutation and application reproduction:** fixture/unit coverage and
-  read-only GitHub queries do not test a merge, a production fix, or an arbitrary
-  app UI. Use an explicitly selected disposable target before enabling these.
-- **Cloud execution:** explicit worktrees are the local isolation equivalent,
-  not provisioned cloud machines. Unattended lifetime depends on the selected
-  Codex host/scheduler and its permissions.
-
-See [PARITY.md](PARITY.md) for the native method used for each upstream feature.

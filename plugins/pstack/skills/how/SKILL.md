@@ -1,39 +1,23 @@
 ---
 name: how
 description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+disable-model-invocation: true
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md). It defines plugin paths, model configuration, delegation, and persistence.
+Before executing, read [the host adapter](../../RUNTIME.md) once per session. Apply its tool, model, permission and path mappings throughout this workflow.
 
 # How
 
-Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
-
-Resolve these roles through CODEX.md only when delegation is both useful and permitted. For a narrow question, use the relevant evidence directly. Reuse prior findings while their sources and scope still match.
-
-Explorers use `how explorer`; every explainer uses `how explainer`. Forbid writes and mutating commands in their prompts. Run parallel explorers in waves when host capacity is smaller than the panel. Pick reasoning effort for the job under the Subagents section of **poteto-mode**, using only the active execution tool’s supported values.
-
-## 1. Assess complexity
+Explore the codebase to answer "how does X work?" questions.
 
 If the scope is ambiguous, state your interpretation and explore. The user can redirect.
 
-- **Simple** (one module or narrow question). Follow the relevant call path yourself. Go to step 4 with the supporting locations. Skip delegation unless explicitly requested.
-- **Complex** (a subsystem spanning multiple files or services, a cross-cutting feature, a full architectural overview): go to step 2.
+## 1. Explain
 
-When in doubt, take the simple path.
+Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
 
-## 2. Explore (complex only)
+> You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 
-Split the question into distinct subsystem boundaries. Examine them locally or, for useful authorized parallel work, give each explorer `references/explorer-prompt.md` and a bounded scope.
+## 2. Present
 
-## 3. Synthesize (complex only)
-
-Reconcile the available findings against the call paths. If a separate explanation is requested or materially useful and delegation is allowed, pass the findings and `references/explainer-prompt.md` to one explainer.
-
-## 4. Present
-
-Present the answer with supporting files and any remaining gaps. Verify delegated conclusions before reporting them.
-
-## Output format
-
-The explanation uses the sections defined in `references/explainer-prompt.md`, dropping any that do not apply: Overview, Key Concepts, How It Works, Where Things Live, Gotchas.
+Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.

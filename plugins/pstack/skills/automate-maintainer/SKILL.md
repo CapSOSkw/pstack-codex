@@ -3,13 +3,13 @@ name: automate-maintainer
 description: "Create or update mode skills from named GitHub maintainers' engineering activity. Use for automate maintainer, review in a named maintainer's style, or capture a named group's conventions."
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md).
+Before following this workflow, read [the host adapter](../../RUNTIME.md).
 
 # Automate maintainer
 
 Turn named GitHub maintainers' engineering activity into mode skills. Collect each person's evidence separately, then synthesize shared conventions, ownership, and disagreements. Use [automate-me](../automate-me/SKILL.md) for the user's conversation history and [automate-team](../automate-team/SKILL.md) when the roster needs discovery.
 
-Adapted from [the original automate-maintainer](https://github.com/ScriptedAlchemy/plugins/blob/0a01c9c5068a5fbb82a13150f52adbd2367f3553/pstack/skills/automate-maintainer/SKILL.md), with Codex authoring and group support.
+Adapted from [the original automate-maintainer](https://github.com/ScriptedAlchemy/plugins/blob/0a01c9c5068a5fbb82a13150f52adbd2367f3553/pstack/skills/automate-maintainer/SKILL.md), with host-native authoring and group support.
 
 ## Scope
 
@@ -29,14 +29,14 @@ Keep private evidence in an appropriate private destination. Public modes must o
 
 ## Draft and verify
 
-Use Codex's available `skill-creator` and apply [unslop](../unslop/SKILL.md). Keep the entrypoint concise and move evidence and conditional procedures into linked references. State accounts, scope, window, cutoff, and limitations. Modes describe observed conventions; they cannot speak for a maintainer or grant approval.
+Use the host's available `skill-creator` and apply [unslop](../unslop/SKILL.md). Keep the entrypoint concise and move evidence and conditional procedures into linked references. State accounts, scope, window, cutoff, and limitations. Modes describe observed conventions; they cannot speak for a maintainer or grant approval.
 
-Ground each non-obvious rule in a linked source. Trigger on the named person or group and their working style, not generic code or review requests. Preserve existing invocation policies; new generated modes follow skill-creator's default. Use Codex metadata, never Cursor mode/reminder fields.
+Ground each non-obvious rule in a linked source. Trigger on the named person or group and their working style, not generic code or review requests. Preserve existing invocation policies; new generated modes follow skill-creator's default. Use host metadata, never Cursor mode/reminder fields.
 
 Run skill-creator's validator and check links, collisions, visibility, and evidence support. Read [evaluation](references/evaluation.md) before comparing the draft against held-out reviews. Report per-person coverage and mismatches, including any unverified independent evaluation. Review agreement does not validate code-writing conventions.
 
 ## Land and refresh
 
-Save within the user's authorized scope. For repository work, follow CODEX.md for authorized Git operations and verification. Personal updates can be saved in place. Show the concrete result and meaningful gaps without asking again for approval already given.
+Save within the user's authorized scope. For repository work, follow RUNTIME.md for authorized Git operations and verification. Personal updates can be saved in place. Show the concrete result and meaningful gaps without asking again for approval already given.
 
-On refresh, collect since the recorded evidence cutoff and reassess older rules against counterexamples. Record the new cutoff. Creating a mode does not authorize external messages, reviews, approvals, unrelated merges, or recurring crawls. Schedule refresh only when requested through the supported Codex automation flow.
+On refresh, collect since the recorded evidence cutoff and reassess older rules against counterexamples. Record the new cutoff. Creating a mode does not authorize external messages, reviews, approvals, unrelated merges, or recurring crawls. Schedule refresh only when requested through a supported host automation flow.

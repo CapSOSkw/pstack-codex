@@ -1,14 +1,12 @@
 ### Autonomous run
 
-Pick reasoning effort for the job under the Subagents section of **poteto-mode**, using only the active execution tool’s supported values.
-
 **You own the exit condition. Define done, then drive to it without stopping.**
 
 1. State the exit condition as a checkable predicate before the first iteration (tests green, repro fixed, all N PRs merged, pixel-diff zero).
-2. Pick the wake mechanism from CODEX.md. While the turn is active, use bounded tool waits to watch CI, merges, or refs; a watcher child can report an event but does not guarantee a future task wake. For authorized follow-up beyond the active turn, use the supported Codex heartbeat automation tool, verify the saved schedule, and record the predicate and durable state path. If scheduling is unavailable, save a resume capsule and disclose that future monitoring is not armed.
-3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits only within the requested scope and undoes only its own unhelpful edits. Belt-and-suspenders that "might help" gets reverted, not left to ride.
+2. Pick the wake mechanism using Cursor's `/loop` command (a built-in, not a pstack skill). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
+3. Each iteration makes the smallest change the evidence justifies, verifies it against the predicate, commits if it advanced, discards changes that didn't help. Belt-and-suspenders that "might help" gets reverted, not left to ride.
    Sequence the work via the **sequence-verifiable-units** principle skill, verifying each unit before the next instead of batching checks at the end.
-4. Address discoveries that support the goal within the authorized task: related bugs, flaky verifiers, review noise, and fixable drift. A persistence request does not authorize unrelated skill edits, PRs, or external actions; record those as follow-ups and request direction when they block progress. Continue safe in-scope work without needless confirmation. Surface irreversible actions, genuine product or preference calls no experiment can settle, and real dead ends. Keep the predicate as the main drive.
+4. Mid-run discoveries that support the goal are yours. Address broken skills, related bugs, flaky verifiers, review noise, tooling failures, orphaned follow-ups, and fixable drift yourself via poteto-mode. Put out-of-band fixes in their own PR. Do not park reversible work for the human or use `AskQuestion`. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end. Keep the predicate as the main drive, and return to it after each side fix.
 5. Checkpoint every iteration via the **show-me-your-work** skill, a row for what changed and whether the predicate moved.
 6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
 

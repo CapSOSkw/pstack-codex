@@ -1,9 +1,9 @@
 ---
 name: next
-description: "Use $next or $pstack:next to recommend one next step from the current conversation and project, with a ready-to-send prompt. Advice only. An optional focus narrows the recommendation."
+description: "Use $pstack:next or /pstack:next to recommend one next step from the current conversation and project, with a ready-to-send prompt. Advice only. An optional focus narrows the recommendation."
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md).
+Before following this workflow, read [the host adapter](../../RUNTIME.md).
 
 # Next
 

@@ -3,7 +3,7 @@ name: automate-team
 description: "Discover a repository's active core contributors and create or refresh a team mode from their engineering activity. Use for automate team or capture this repository's maintainer conventions."
 ---
 
-Before following this workflow, read [the Codex runtime contract](../../CODEX.md).
+Before following this workflow, read [the host adapter](../../RUNTIME.md).
 
 # Automate team
 

@@ -1,11 +1,18 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
-const config = resolve(process.env.CODEX_HOME || join(homedir(), '.codex'), 'pstack-models.md')
-const defaults = JSON.parse(readFileSync(new URL('../../../docs/model-defaults.json', import.meta.url), 'utf8'))
-const panels = new Set(Object.keys(defaults.panelSizes))
+const args = process.argv.slice(2)
+const host = args[0] === '--host' ? args.splice(0, 2)[1] : 'codex'
+if (!['codex', 'agy'].includes(host)) {
+  console.error('Expected --host codex or --host agy')
+  process.exit(1)
+}
+const config = resolve(host === 'agy' ? join(homedir(), '.gemini', 'config')
+  : process.env.CODEX_HOME || join(homedir(), '.codex'), 'pstack-models.md')
+const defaults = JSON.parse(readFileSync(new URL('../../../docs/model-defaults.json', import.meta.url), 'utf8'))[host]
+const panels = new Set(['interrogate reviewers', 'arena runners', 'arena cross-judge pool'])
 const roles = new Set([
   ...panels, 'feature', 'refactoring', 'bug-fix', 'perf-issue', 'hillclimb', 'swarm workers',
   'judgment and prose', 'hardest tasks', 'how explorer', 'how explainer', 'why investigators',
@@ -15,8 +22,8 @@ const roles = new Set([
 function assignments(pins) {
   const effective = {}
   for (const role of roles) {
-    const value = defaults.exceptions[role] ?? defaults.default
-    effective[role] = pins[role] ?? Array(defaults.panelSizes[role] ?? 1).fill(value).join(', ')
+    const seats = role === 'arena cross-judge pool' ? defaults.judges : defaults.panel
+    effective[role] = pins[role] ?? (panels.has(role) ? seats.join(', ') : defaults.exceptions[role] ?? defaults.default)
   }
   return effective
 }
@@ -108,14 +115,14 @@ function prepare(original, patch) {
 }
 
 function main() {
-  const args = process.argv.slice(2)
-  if (args.length && (args[0] !== '--apply' || args.length !== 2)) throw Error('Usage: configure.mjs [--apply <preview digest>]')
+  if (args.length && (args[0] !== '--apply' || args.length !== 2)) throw Error('Usage: configure.mjs [--host codex|agy] [--apply <preview digest>]')
   const previous = readConfig()
   const { text, pins, effective } = prepare(previous ?? '', JSON.parse(readFileSync(0, 'utf8')))
   const digest = createHash('sha256').update(JSON.stringify([config, previous, text])).digest('hex')
   const changed = text !== (previous ?? '')
   if (args.length && args[1] !== digest) throw Error('Stale preview. Review the current configuration and patch again.')
   if (args.length && changed) {
+    mkdirSync(dirname(config), { recursive: true, mode: 0o700 })
     const temp = config + '.' + randomUUID() + '.tmp'
     try {
       writeFileSync(temp, text, { flag: 'wx', mode: 0o600 })
@@ -125,7 +132,7 @@ function main() {
       rmSync(temp, { force: true })
     }
   }
-  console.log(JSON.stringify({ config, pins, effective, digest, changed, applied: !!args.length && changed }))
+  console.log(JSON.stringify({ host, config, pins, effective, digest, changed, applied: !!args.length && changed }))
 }
 
 try {

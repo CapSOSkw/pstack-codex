@@ -13,7 +13,7 @@ Collect actual changes and interactions, not just search summaries:
 - Issues and triage show reproduction requirements, scope decisions, compatibility expectations, and closure reasons. Attribute labels and closures only when the actor is established.
 - Discussions and linked design documents show how they explain alternatives and constraints. Keep inferred reasoning separate from stated rationale.
 
-Split independent mining by person or source through Codex collaboration tools when delegation is allowed. Give each worker the exact scope, evidence paths, and held-out exclusions. Otherwise do the passes sequentially. An unavailable source reduces coverage; it does not justify invented observations.
+Split independent mining by person or source through the current host’s collaboration tools when delegation is allowed. Give each worker the exact scope, evidence paths, and held-out exclusions. Otherwise do the passes sequentially. An unavailable source reduces coverage; it does not justify invented observations.
 
 ### 2. Turn observations into supported conventions
 

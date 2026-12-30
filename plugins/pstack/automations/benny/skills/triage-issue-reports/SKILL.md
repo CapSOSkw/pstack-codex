@@ -1,7 +1,7 @@
 ---
 name: triage-issue-reports
 description: Triage Slack issue reports with one thread-only verdict, evidence review, cause-aware routing, tracker dedupe, and fail-closed ticket creation. Use only from the configured Benny triage automation.
-# Dormant operational instructions; read directly, not a registered skill.
+disable-model-invocation: true
 ---
 
 # Triage issue reports
@@ -9,8 +9,6 @@ description: Triage Slack issue reports with one thread-only verdict, evidence r
 Classify one Slack report and post one useful verdict in its source thread. Create a tracker issue only for a clear, new bug. Do not reproduce or fix it here.
 
 Load the external Benny configuration supplied by the automation. If the config is missing, malformed, or incomplete, stop without posting or writing to the tracker.
-
-Read `../../POLLING.md` first. It owns discovery, verified triggers, durable stage/deadline state, replay reconciliation and safe continuation across scheduled runs.
 
 ## Hard safety rules
 
@@ -70,7 +68,7 @@ Use evidence already in the thread before asking the reporter for more.
 
 ## 3. Trace cause before routing
 
-Do a bounded source and history pass before choosing an owner or destination. Use pstack's `how` skill to trace the path from the reported action to the observed result. Use `why` when the report looks like a regression or touches defensive code.
+Do a bounded source and history pass before choosing an owner or destination. Trace the path from the reported action to the observed result. Use pstack's `why` skill when the report looks like a regression or touches defensive code.
 
 1. Identify the likely code path from the reported action to the observed result.
 2. Check whether the visible symptom belongs to that code path or a dependency below it.

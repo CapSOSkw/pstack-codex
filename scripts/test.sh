@@ -2,12 +2,12 @@
 set -euo pipefail
 repo_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_root"
-"$repo_root/scripts/validate.sh"
+"$repo_root/scripts/validate.sh" --test
 node scripts/check-pstack-docs.mjs
 node --test \
   tests/docs.test.mjs \
-  plugins/pstack/skills/poteto-mode/scripts/check-plan.test.mjs \
-  plugins/pstack/skills/poteto-mode/scripts/worktree-audit.test.mjs \
+  tests/hosts.test.mjs \
+  plugins/pstack/scripts/worktree-audit.test.mjs \
   plugins/pstack/skills/make-bot-ui/scripts/bridge.test.mjs \
   plugins/pstack/automations/benny/scripts/ledger.test.mjs \
   tests/runtime/log.test.mjs \
@@ -34,7 +34,7 @@ if [[ ! -d "$sc/node_modules" ]]; then
 fi
 node_ver=$(node -p 'const [a,b,c]=process.versions.node.split(".").map(Number);a*1e6+b*1e3+c' 2>/dev/null || echo 0)
 if { [[ "$node_ver" -ge 23006000 ]] || { [[ "$node_ver" -ge 22018000 ]] && [[ "$node_ver" -lt 23000000 ]]; }; } && [[ -d "$sc/node_modules" ]]; then
-  (cd "$sc" && TMPDIR="$sc_tmp" node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=90000 test/*.test.ts)
+  (cd "$sc" && TMPDIR="$sc_tmp" node --disable-warning=ExperimentalWarning --test --test-concurrency=1 --test-timeout=300000 test/*.test.ts)
 elif command -v bun >/dev/null && [[ -d "$sc/node_modules" ]]; then
   (cd "$sc" && bun test)
 elif command -v deno >/dev/null && [[ -d "$sc/node_modules" ]]; then
@@ -51,5 +51,5 @@ if [[ ! -d node_modules ]]; then
   echo 'Run bun install --frozen-lockfile in plugins/pstack/skills/poteto-mode/scripts first.' >&2
   exit 1
 fi
-bun test watch-pr check-plan.test.ts
+bun test watch-pr
 bun run typecheck

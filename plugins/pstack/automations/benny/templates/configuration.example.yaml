@@ -3,11 +3,6 @@ schema_version: 1
 automations:
   triage_name: "benny-triage"
   reproduce_name: "benny-reproduce"
-  cadence: "USER_APPROVED_HOST_SUPPORTED_SCHEDULE"
-  start_after_ts: "EXPLICIT_INITIAL_SLACK_TIMESTAMP"
-  max_reports_per_run: 5
-  # Absolute directory outside Git and disposable worktrees.
-  state_directory: "ABSOLUTE_USER_OWNED_STATE_DIRECTORY"
 
 slack:
   source_channel_id: "SOURCE_CHANNEL_ID"
@@ -17,7 +12,7 @@ slack:
   thread_post_action: "configured-slack-thread-post-action"
   file_download_action: "configured-slack-file-download-action"
   operations_edit_action: "configured-slack-edit-action"
-  prefer_codex_apps: true
+  prefer_cursor_actions: true
   optional_bot_token_env: "BENNY_SLACK_BOT_TOKEN"
   allow_source_root_posts: false
   allow_worker_slack_writes: false
@@ -44,14 +39,14 @@ tracker:
   require_compensation_action: true
 
 routing:
-  map_path: ".codex/benny/routing.md"
+  map_path: ".cursor/benny/routing.md"
   owner_pings_default: false
   allow_feature_owner_ping: false
   allow_confirmed_regression_author_ping: false
 
 control:
   skill_name: "control-target-app"
-  feature_map_path: ".codex/benny/feature-map.md"
+  feature_map_path: ".cursor/benny/feature-map.md"
   environment: "safe-test-environment-placeholder"
   artifact_directory: "/tmp/benny-artifacts"
   artifact_retention_hours: 24
@@ -73,7 +68,6 @@ status_emoji:
   pull_request_opened: "🔗"
 
 budgets:
-  # In-run read spacing only; recurring cadence is configured above.
   poll_seconds: 45
   verdict_wait_minutes: 45
   triage_follow_up_minutes: 10

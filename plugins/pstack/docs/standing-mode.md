@@ -13,7 +13,7 @@ limit it to a subdirectory. Removing the block disables the standing instruction
 ## pstack engineering workflow
 
 For engineering work in this directory, use the installed pstack poteto-mode
-skill as the routing workflow. Read its SKILL.md and CODEX.md, then read the
+skill as the routing workflow. Read its SKILL.md, RUNTIME.md and CODEX.md, then read the
 matched playbook and applicable principle skills. If pstack is unavailable,
 report that rather than pretending it was loaded. Preserve the user's requested
 scope and permissions; this instruction does not authorize unrelated changes,

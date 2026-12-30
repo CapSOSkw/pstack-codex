@@ -40,7 +40,9 @@ const agents = names(join(PSTACK, "agents"), isMarkdown).map((name) => name.slic
 const docs = ["README.md", ...names(join(PSTACK, GUIDE), isMarkdown).map((name) => `${GUIDE}/${name}`)];
 const text = new Map(docs.map((doc) => [doc, readFileSync(join(PSTACK, doc), "utf8")]));
 const defaults = JSON.parse(readFileSync(DEFAULTS, "utf8"));
-const modelIds = new Set([defaults.default, ...Object.values(defaults.exceptions)].map(value => value.split(" @ ")[0]));
+const modelIds = new Set(Object.values(defaults).flatMap(host =>
+  [host.default, ...Object.values(host.exceptions), ...host.panel, ...host.judges]
+    .map(value => value.split(" @ ")[0])));
 
 const problems = [];
 const lineOf = (doc, index) => text.get(doc).slice(0, index).split("\n").length;
@@ -111,6 +113,8 @@ for (const [doc, body] of text) {
   for (const { 1: name, index } of body.matchAll(AGENT)) {
     if (!agents.includes(name)) fail(doc, index, `names agent_type "${name}", which pstack/agents does not ship`);
   }
+  // The unmodified upstream guide documents Cursor and Claude models.
+  if (doc !== "README.md") continue;
   for (const { 0: id, index } of body.matchAll(MODEL_ID)) {
     if (!modelIds.has(id)) fail(doc, index, `names model ${id}, which setup-pstack does not use`);
   }

@@ -1,23 +1,24 @@
 ---
 name: setup-benny
 description: Configure Benny and prepare its triage and repro automations. Use when installing Benny or changing its Slack, tracker, repository, routing, control, model, or budget settings.
+disable-model-invocation: true
 ---
 
 # Set up Benny
 
 Benny ships as a dormant automation pack inside pstack. The plugin manifest exposes only pstack's normal skill root; this file and the two operational files are not slash skills.
 
-The human enters setup by pointing Codex at the pack's `FOR_AGENTS.md`. The bootstrap flow copies the whole pack into the target repository, then reads this file directly at `.codex/automations/benny/skills/setup-benny/SKILL.md`.
+The human enters setup by pointing Cursor at the pack's `FOR_AGENTS.md`. The bootstrap flow copies the whole pack into the target repository, then reads this file directly at `.cursor/automations/benny/skills/setup-benny/SKILL.md`.
 
-Benny needs external configuration and two live Codex automations.
+Benny needs external configuration and two live Cursor automations.
 
 Do not create or update an automation until the user explicitly asks. Never put a secret value in plugin files, prompts, or committed configuration.
 
 ## 1. Copy the pack and enable shared pstack skills
 
-Do this before asking for Benny configuration and before preparing a live Codex automation.
+Do this before asking for Benny configuration and before invoking the built-in `/automate` skill.
 
-Ask which repository will run the automations. The source pack is the directory containing `FOR_AGENTS.md`. The destination is `<target-repository>/.codex/automations/benny/`.
+Ask which repository will run the automations. The source pack is the directory containing `FOR_AGENTS.md`. The destination is `<target-repository>/.cursor/automations/benny/`.
 
 Merge the entire source pack into the destination:
 
@@ -30,11 +31,22 @@ Merge the entire source pack into the destination:
 
 If this file is already being read from the target destination, treat the copy as complete and run the same verification before continuing.
 
-Check `codex plugin list` for the installed and enabled `pstack@capsoskw-pstack` plugin. For an authorized installation, register the marketplace with `codex plugin marketplace add CapSOSkw/pstack-codex` if missing, then run `codex plugin add pstack@capsoskw-pstack`. Do not hand-edit Codex plugin state in `.codex/config.toml`.
+Add pstack to the target repository's `.cursor/settings.json`. If the file or `.cursor` directory does not exist, create it.
 
-Verify in a fresh session rooted in the target repository; ask the user to open one if needed. Verify that these shared pstack skills resolve:
+Merge this entry into the existing JSON or JSONC:
 
-- `how`
+```json
+{
+	"plugins": {
+		"pstack": { "enabled": true }
+	}
+}
+```
+
+Preserve every unrelated top-level setting and every other plugin entry. If `plugins.pstack` already exists, change only its `enabled` value. Preserve comments and valid JSONC syntax when the file uses JSONC. Validate the file after editing it.
+
+Reload the target project or start a fresh agent rooted there. Verify that these shared pstack skills resolve from project scope:
+
 - `why`
 - `tdd`
 - `unslop`
@@ -45,11 +57,13 @@ Verify in a fresh session rooted in the target repository; ask the user to open 
 - `principle-fix-root-causes`
 - `principle-prove-it-works`
 
-Do not count a skill loaded only in the current session. The check must show that a fresh task receives the installed pstack plugin. If any dependency does not resolve, stop and explain the failure.
+Do not count a skill loaded from the current session or a user-scoped plugin. The check must show that a fresh agent in the target repository receives pstack through project settings.
 
-The Benny files are read directly from `.codex/automations/benny/`. Do not add that directory to a plugin manifest or expect its `SKILL.md` files to appear in the slash-skill list.
+If project-scoped plugin installation is unavailable or any shared dependency does not resolve, stop and explain the failure.
 
-Tell the user that `.codex/automations/benny/` and any referenced secret-free configuration must be committed before either automation is enabled. Do not commit them unless the user asks.
+The Benny files are read directly from `.cursor/automations/benny/`. Do not add that directory to a plugin manifest or expect its `SKILL.md` files to appear in the slash-skill list.
+
+Tell the user that `.cursor/settings.json`, `.cursor/automations/benny/`, and any referenced secret-free configuration must be committed before either automation is enabled. Do not commit them unless the user asks.
 
 Once this check passes, live automation prompts may read the committed operational files by their stable repository-relative paths. They must not embed a plugin cache path or copy the file contents.
 
@@ -60,11 +74,11 @@ Open these copied examples:
 - `../../templates/configuration.example.yaml`
 - `../reproduce-and-fix-issues/references/feature-map.example.md`
 
-Create user-owned copies outside `.codex/automations/benny/`. These are configuration files, not pack files. Example locations:
+Create user-owned copies outside `.cursor/automations/benny/`. These are configuration files, not pack files. Example locations:
 
-- Project config, such as `.codex/benny/configuration.yaml`
-- Project feature map, such as `.codex/benny/feature-map.md`
-- Project routing map, such as `.codex/benny/routing.md`
+- Project config, such as `.cursor/benny/configuration.yaml`
+- Project feature map, such as `.cursor/benny/feature-map.md`
+- Project routing map, such as `.cursor/benny/routing.md`
 - User config, such as `~/.config/benny/configuration.yaml`
 - User feature map, such as `~/.config/benny/feature-map.md`
 
@@ -72,7 +86,7 @@ Fill one feature-map section for every user-facing feature the automation may re
 
 Do not edit the copied examples. Pack refreshes may update source-managed files after conflict review, but they must never touch the user-owned copies.
 
-Prefer committed, secret-free files in the target repository when a fresh automation checkout must read them. Otherwise paraphrase the required values into the live prompt. Reference a repository file only after a read-only Git check confirms that the file is committed in the repository where the automation runs.
+Prefer committed, secret-free files in the target repository when a fresh automation checkout must read them. Otherwise paraphrase the required values into the live prompt. Reference a repository file only after the built-in `/automate` skill confirms that the file is committed in the repository where the automation runs.
 
 Use stable repository-relative paths for committed pack and configuration files. Never reference the plugin source directory or a plugin cache path from a live automation.
 
@@ -94,7 +108,7 @@ Ask for or confirm:
 - Polling and effort budgets
 - Model slug for triage, repro, code work, and media review
 
-Use only model slugs shown as available in the user's Codex host's available-model list. Do not guess a slug and do not carry over a private default.
+Use only model slugs shown as available in the user's Cursor model picker or supported model list. Do not guess a slug and do not carry over a private default.
 
 The source channel, triage identity, repository, tracker adapter, control skill, and feature map must be explicit. Fail setup if any required value stays ambiguous.
 
@@ -118,7 +132,7 @@ The repro automation needs:
 - A pull request action that can open a draft pull request
 - The configured control-adapter skill
 
-Prefer configured Slack app or MCP tools for reads and posts. The optional `BENNY_SLACK_BOT_TOKEN` may fill a narrow gap such as editing one operations status message or downloading an attachment. Store the value in a secret manager or environment, not in YAML.
+Prefer configured Cursor Slack actions for reads and posts. The optional `BENNY_SLACK_BOT_TOKEN` may fill a narrow gap such as editing one operations status message or downloading an attachment. Store the value in a secret manager or environment, not in YAML.
 
 Do not use undocumented integration endpoints.
 
@@ -126,7 +140,7 @@ Do not use undocumented integration endpoints.
 
 If the user wants reroutes or owner pings:
 
-1. Copy `../triage-issue-reports/references/routing.example.md` outside `.codex/automations/benny/`.
+1. Copy `../triage-issue-reports/references/routing.example.md` outside `.cursor/automations/benny/`.
 2. Replace every placeholder with public or organization-local values.
 3. Keep owner pings off by default.
 4. Allow a ping only for a configured feature owner or a confirmed likely regression author.
@@ -157,57 +171,58 @@ Read `../../FOR_AGENTS.md` from the copied pack as the primary user-intent sourc
 
 ### First-time creation
 
-Codex local automations are scheduled, not Slack event webhooks. Preserve Benny's behavior with two project-scoped cron automations that poll the configured source channel for unseen top-level reports. Read `../../POLLING.md` and configure its durable ledger, locks, initial timestamp and batch size. Read `../../scripts/LEDGER.md`, verify Node.js 22 or newer on the scheduled host, and run `node --test .codex/automations/benny/scripts/ledger.test.mjs` from the repository. These local tests do not replace live integration readiness. Use the bundled helper with separate durable triage/repro state directories; confirm the scheduled task can execute it. A last-seen cursor alone cannot preserve pending reports. Create one automation at a time with the Codex automation tool after the user explicitly approves creation. Resolve the target project with the Codex project-listing tool first.
+Create one automation at a time.
 
 For each automation:
 
 1. Read the matching copied prompt template as secondary internal source material.
 2. Turn `FOR_AGENTS.md`, the finished Benny configuration, and the template intent into a complete natural-language request.
-3. Tell the live prompt to read and follow its exact committed operational file under `.codex/automations/benny/`.
+3. Tell the live prompt to read and follow its exact committed operational file under `.cursor/automations/benny/`.
 4. Use the stable repository-relative path, not a plugin source or cache path. Do not copy the operational file contents into the live prompt.
-5. Confirm Slack and tracker tools are available to the scheduled task.
-6. Confirm the copied pack and referenced configuration files are committed in the repository where the automation will run.
-7. Save the automation paused with a user-approved cadence, target project id and host-supported model/effort. Instruct it to read `.codex/automations/benny/POLLING.md` first. Honor notification preferences through supported tool fields.
-8. Verify the saved automation before starting the next one.
+5. Read and follow the built-in `automate` skill.
+6. Let `automate` discover Slack channels, the repository, and connected integrations.
+7. Let `automate` confirm that the copied pack and any referenced configuration files are committed in the same repository where the automation will run.
+8. Let `automate` show its draft table, obtain approval, ask readiness, and open the Automations editor.
+9. Finish the editor handoff for this automation before starting the next one.
 
-Give the Codex automation tool this complete triage intent, filled from configuration:
+Give `automate` this complete triage intent, filled from configuration:
 
 - Name `benny-triage`.
-- Read and follow `.codex/automations/benny/skills/triage-issue-reports/SKILL.md` for every run.
-- Poll for each unseen top-level report in the configured source Slack channel and reconcile state before writes.
+- Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for every run.
+- Trigger on each new top-level report in the configured source Slack channel.
 - Read the triggering thread and reply only inside it.
 - Use the configured issue-tracker integration.
 - Classify, inspect evidence, trace cause, dedupe, and create only clear new bugs.
 - End one thread-only verdict with the configured `[benny:bug]`, `[benny:performance]`, or `[benny:other]` marker and optional tracker URL.
 - Never post a source-channel root message.
 
-After the paused triage automation is verified, give the Codex automation tool this complete repro and fix intent:
+After the triage editor handoff is complete, give `automate` this complete repro and fix intent:
 
 - Name `benny-reproduce`.
-- Read and follow `.codex/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` for every run.
-- Poll for the same unseen top-level reports in the configured source Slack channel and retain pending reports until triage completes or the deadline expires.
+- Read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` for every run.
+- Trigger on the same new top-level reports in the configured source Slack channel.
 - Use the configured repository and default branch.
 - Read the source thread and reply only inside it.
-- Include pull request creation and the configured tracker, control-adapter, and feature-map requirements. Paraphrase mapped user paths and states unless a Git check confirms an eligible committed file in the same repository.
+- Include pull request creation and the configured tracker, control-adapter, and feature-map requirements. Paraphrase mapped user paths and states unless `automate` confirms an eligible committed file in the same repository.
 - Wait for a trusted triage marker before acting.
 - Reproduce the exact symptom twice through the mapped real UI and capture evidence.
 - Verify an existing fix without authoring over it.
 - Attempt an optional bounded fix only after confirmed repro, then open a draft pull request when proof and checks pass.
 - Never post a source-channel root message.
 
-Do not duplicate Slack, repository, integration, completeness, authentication, approval, or schedule-validation work.
+Do not duplicate `automate`'s Slack, repository, integration, completeness, authentication, draft-review, approval, readiness, or editor-handoff work.
 
 ### Existing automations
 
-Inspect existing Codex automation files under `$CODEX_HOME/automations/*/automation.toml`, identify the matching ids, and update the existing automations instead of creating duplicates.
+The built-in `automate` skill is creation-only. Do not use it to search for, inspect, or update existing automations.
 
 Finish configuration, routing, control-adapter, and feature-map validation. Then give the user this concise editor checklist.
 
 For the existing triage automation, update:
 
 - Name and description
-- Direct instruction to read `.codex/automations/benny/skills/triage-issue-reports/SKILL.md`
-- Polling cadence, initial timestamp, durable state directory and source channel
+- Direct instruction to read `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`
+- New top-level Slack report trigger and source channel
 - Slack thread read and reply capabilities
 - Issue-tracker integration
 - Paraphrased triage instructions, thread-only rule, and Benny verdict markers
@@ -215,27 +230,27 @@ For the existing triage automation, update:
 For the existing repro automation, update:
 
 - Name and description
-- Direct instruction to read `.codex/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`
-- Matching polling configuration and source channel with independent repro state
+- Direct instruction to read `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`
+- Matching Slack trigger and source channel
 - Repository and default branch
 - Slack thread read and reply capabilities
 - Pull request action
 - Tracker, control-adapter, and feature-map requirements
 - Paraphrased marker wait, evidence, verification, and bounded-fix instructions
 
-Use the Codex automation tool to update each matching automation after resolving its id. Do not create replacements or duplicates.
+Ask the user to update each existing automation directly in its Automations editor. Do not create replacements or duplicates.
 
 ### Creation boundary
 
-Use only Codex's supported automation tool. Never call a private backend, fabricate raw automation directives, or use a browser URL that carries draft fields.
+Never call a direct automation backend service or backend automation tool. Never use a browser URL that carries draft fields. Never build or open a Cursor protocol deep link. For new automations, the only finish path is the built-in `automate` skill's reviewed Automations editor handoff.
 
-Do not enable either automation until the thread-safety test passes after saving both schedules paused.
+Do not enable either automation until the thread-safety test passes after the editor save.
 
 ## 8. Test thread safety
 
 Use a test channel or a harmless test report.
 
-Before testing, confirm that `.codex/automations/benny/` and every referenced secret-free configuration file are committed on the branch used by the automation. Confirm that both prompts point at their exact committed operational files. If any check fails, stop. Tell the user that the automation cannot be enabled yet.
+Before testing, confirm that the target repository's `.cursor/settings.json`, `.cursor/automations/benny/`, and every referenced secret-free configuration file are committed on the branch used by the automation checkout. Confirm that both live prompts point at their exact committed operational files. If any check fails, stop. Tell the user that the automation cannot be enabled yet.
 
 Verify:
 
@@ -244,7 +259,7 @@ Verify:
 3. Repro accepts the marker only from the configured triage identity.
 4. Repro keeps the same immutable source coordinates.
 5. No source-channel root message appears.
-6. Worker isolation excludes Slack credentials and writes; otherwise perform the work in the coordinator without delegation.
+6. A delegated worker cannot use any Slack write action.
 7. Missing coordinates, a deleted parent, or a failed preflight produces no post and no tracker issue.
 
-Also run recovery and deduplication tests in `../../POLLING.md`. Enable normal traffic only after all checks pass.
+Enable normal traffic only after all seven checks pass.

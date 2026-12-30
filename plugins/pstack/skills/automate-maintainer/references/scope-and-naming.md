@@ -6,7 +6,7 @@ If no maintainer is named, rank human authors and reviewers of recent merged PRs
 
 For one person, use `<login>-mode`. If that name belongs to an automate-me personal mode, use `<login>-maintainer-mode` and explain the distinction in the opening. For several people, default to one mode per login plus a group mode named `<repo>-maintainers-mode`. Use a supplied group name when given. For an organization or global scope without a useful repo name, choose a short descriptive group name and state it. If the user requests only a group skill, retain individual evidence in its references without installing individual modes.
 
-Look for existing modes recursively in project `.agents/skills/`, personal `~/.agents/skills/`, and `~/.codex/skills/`. Preserve their categories and invocation policies. Inspect an existing skill before updating it. Migrate a legacy `<login>-maintainer` directory only after updating its references and checking the destination for collisions. Never overwrite an unrelated mode.
+Look for existing modes recursively in project `.agents/skills/`, and the personal skill directories listed in the active host adapter. Preserve their categories and invocation policies. Inspect an existing skill before updating it. Migrate a legacy `<login>-maintainer` directory only after updating its references and checking the destination for collisions. Never overwrite an unrelated mode.
 
 Record the accounts, repositories, evidence window, intended jobs, output paths, and repository visibility. Infer jobs from the request; otherwise cover code writing and review first. Ask about ownership areas or exclusions only when the evidence reveals a meaningful choice.
 
